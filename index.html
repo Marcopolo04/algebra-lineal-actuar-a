@@ -1,0 +1,2841 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tutor Algebra Lineal | Actuaria UAEMex</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root {
+  --primary: #1e3a5f;
+  --primary-light: #2c5282;
+  --accent: #f59e0b;
+  --accent-hover: #d97706;
+  --success: #059669;
+  --danger: #dc2626;
+  --info: #2563eb;
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --text: #1e293b;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1);
+  --shadow-lg: 0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1);
+  --radius: 12px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* TUTOR WIDGET */
+.tutor-widget {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+.tutor-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 1.5rem;
+  cursor: pointer;
+  box-shadow: var(--shadow-lg);
+  transition: transform 0.3s;
+  animation: pulse 2s infinite;
+}
+.tutor-avatar:hover { transform: scale(1.1); }
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245,158,11,0.4); }
+  50% { box-shadow: 0 0 0 15px rgba(245,158,11,0); }
+}
+.tutor-message {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  max-width: 320px;
+  box-shadow: var(--shadow-lg);
+  font-size: 0.9rem;
+  position: relative;
+  display: none;
+}
+.tutor-message.show { display: block; animation: fadeIn 0.3s ease; }
+.tutor-message::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  right: 20px;
+  width: 16px;
+  height: 16px;
+  background: var(--card);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  transform: rotate(45deg);
+}
+.tutor-message .msg-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 0.5rem;
+}
+.tutor-message .msg-header i { color: var(--accent); }
+
+/* NAVBAR */
+.navbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  z-index: 1000;
+  padding: 0 2rem;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: var(--primary);
+  text-decoration: none;
+}
+.nav-brand i { font-size: 1.4rem; color: var(--accent); }
+.nav-links {
+  display: flex;
+  gap: 8px;
+  list-style: none;
+}
+.nav-links a {
+  text-decoration: none;
+  color: var(--text-muted);
+  font-weight: 500;
+  font-size: 0.9rem;
+  padding: 8px 14px;
+  border-radius: 8px;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.nav-links a:hover, .nav-links a.active {
+  color: var(--primary);
+  background: rgba(30,58,95,0.08);
+}
+.mobile-menu-btn {
+  display: none;
+  background: none;
+  border: none;
+  font-size: 1.3rem;
+  color: var(--primary);
+  cursor: pointer;
+}
+
+/* SIDEBAR */
+.sidebar {
+  position: fixed;
+  top: 64px; left: 0;
+  width: 300px;
+  height: calc(100vh - 64px);
+  background: var(--card);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 1.5rem 0;
+  z-index: 900;
+}
+.sidebar-section {
+  padding: 0 1.25rem;
+  margin-bottom: 1.5rem;
+}
+.sidebar-title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  margin-bottom: 0.75rem;
+  padding-left: 0.5rem;
+}
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 500;
+  transition: all 0.2s;
+  margin-bottom: 2px;
+}
+.sidebar-link:hover {
+  background: rgba(30,58,95,0.06);
+  color: var(--primary);
+}
+.sidebar-link.active {
+  background: var(--primary);
+  color: white;
+}
+.sidebar-link .week-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: rgba(30,58,95,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.sidebar-link.active .week-num {
+  background: rgba(255,255,255,0.2);
+  color: white;
+}
+.sidebar-link .link-sub {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.sidebar-link.active .link-sub { color: rgba(255,255,255,0.7); }
+
+/* MAIN */
+.main-content {
+  margin-left: 300px;
+  margin-top: 64px;
+  min-height: calc(100vh - 64px);
+}
+.section {
+  display: none;
+  padding: 2.5rem 3rem;
+  max-width: 900px;
+}
+.section.active {
+  display: block;
+  animation: fadeIn 0.4s ease;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* HERO */
+.hero {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+  color: white;
+  padding: 4rem 3rem;
+  border-radius: 0 0 var(--radius) var(--radius);
+  margin: -2.5rem -3rem 2rem -3rem;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -50%; right: -20%;
+  width: 600px; height: 600px;
+  background: rgba(255,255,255,0.03);
+  border-radius: 50%;
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.15);
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  backdrop-filter: blur(4px);
+}
+.hero h1 {
+  font-size: 2.8rem;
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 1rem;
+  max-width: 700px;
+}
+.hero p {
+  font-size: 1.15rem;
+  opacity: 0.85;
+  max-width: 600px;
+  margin-bottom: 2rem;
+}
+
+/* PROGRESS */
+.progress-section {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+}
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+.progress-header h3 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+.progress-pct {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--success);
+}
+.progress-bar {
+  height: 12px;
+  background: var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--success), var(--accent));
+  border-radius: 6px;
+  transition: width 0.5s ease;
+}
+
+/* CARDS */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.25rem;
+  margin: 1.5rem 0;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  transition: all 0.3s;
+  cursor: pointer;
+}
+.card:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+  border-color: var(--primary-light);
+}
+.card-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  margin-bottom: 1rem;
+}
+.card-icon.blue { background: rgba(30,58,95,0.1); color: var(--primary); }
+.card-icon.orange { background: rgba(245,158,11,0.15); color: var(--accent); }
+.card-icon.green { background: rgba(5,150,105,0.1); color: var(--success); }
+.card-icon.red { background: rgba(220,38,38,0.1); color: var(--danger); }
+.card-icon.purple { background: rgba(139,92,246,0.1); color: #8b5cf6; }
+.card h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+.card p {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* SECTION HEADERS */
+.section-header {
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--border);
+}
+.section-header h2 {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.section-header h2 i { color: var(--accent); }
+.section-header p {
+  color: var(--text-muted);
+  margin-top: 0.5rem;
+  font-size: 1rem;
+}
+.week-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--accent);
+  color: white;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* CONTENT BLOCKS */
+.content-block {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2rem;
+  margin-bottom: 1.5rem;
+}
+.content-block h3 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.content-block h3 .icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: rgba(30,58,95,0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  color: var(--primary);
+}
+.content-block h4 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text);
+  margin: 1.5rem 0 0.75rem 0;
+}
+.content-block p, .content-block li {
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--text);
+}
+.content-block ul {
+  margin-left: 1.5rem;
+  margin-bottom: 1rem;
+}
+.content-block li { margin-bottom: 0.5rem; }
+
+/* TUTORIAL BOX */
+.tutorial-box {
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 2rem;
+  margin: 1.5rem 0;
+  position: relative;
+}
+.tutorial-box::before {
+  content: 'TUTOR PERSONAL';
+  position: absolute;
+  top: -12px;
+  left: 20px;
+  background: var(--accent);
+  color: white;
+  padding: 4px 16px;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+.tutorial-box h4 {
+  color: var(--accent-hover);
+  margin-top: 0.5rem !important;
+}
+
+/* EXAMPLE LEVELS */
+.example-level {
+  margin: 1.5rem 0;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.example-level-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.example-level-header:hover { opacity: 0.9; }
+.example-level-header i { margin-left: auto; transition: transform 0.3s; }
+.example-level-header.open i { transform: rotate(180deg); }
+.example-level-content {
+  display: none;
+  padding: 1.5rem;
+  background: white;
+  border-top: 1px solid var(--border);
+}
+.example-level-content.show { display: block; }
+
+.level-basic .example-level-header { background: rgba(5,150,105,0.1); color: var(--success); }
+.level-basic .example-level-content { border: 1px solid rgba(5,150,105,0.2); border-top: none; }
+.level-medium .example-level-header { background: rgba(245,158,11,0.1); color: var(--accent-hover); }
+.level-medium .example-level-content { border: 1px solid rgba(245,158,11,0.2); border-top: none; }
+.level-advanced .example-level-header { background: rgba(220,38,38,0.1); color: var(--danger); }
+.level-advanced .example-level-content { border: 1px solid rgba(220,38,38,0.2); border-top: none; }
+
+/* MATH DISPLAY */
+.math-display {
+  background: #f1f5f9;
+  border-radius: 10px;
+  padding: 1.25rem;
+  margin: 1rem 0;
+  overflow-x: auto;
+  text-align: center;
+  font-family: 'Courier New', monospace;
+  font-size: 1rem;
+  border-left: 4px solid var(--primary);
+}
+.formula-box {
+  background: white;
+  border: 2px solid var(--primary);
+  border-radius: 10px;
+  padding: 1.5rem;
+  margin: 1rem 0;
+  text-align: center;
+}
+.formula-box .formula-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 0.75rem;
+}
+
+/* EXERCISE */
+.exercise {
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+  border: 1px solid #bae6fd;
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+.exercise-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 1rem;
+}
+.exercise-number {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+.exercise-title {
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--primary);
+}
+.exercise-level-tag {
+  margin-left: auto;
+  font-size: 0.75rem;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+.exercise-statement {
+  background: white;
+  border-left: 4px solid var(--accent);
+  padding: 1rem 1.25rem;
+  border-radius: 0 8px 8px 0;
+  margin-bottom: 1rem;
+  font-style: italic;
+}
+.solution-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--primary);
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+.solution-toggle:hover {
+  background: var(--primary-light);
+  transform: translateY(-1px);
+}
+.solution {
+  display: none;
+  margin-top: 1rem;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.5rem;
+}
+.solution.show { display: block; animation: fadeIn 0.3s ease; }
+.solution-step {
+  margin-bottom: 1.25rem;
+  padding-left: 1rem;
+  border-left: 3px solid var(--accent);
+}
+.solution-step:last-child { margin-bottom: 0; }
+.step-num {
+  font-weight: 700;
+  color: var(--accent);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 0.5rem;
+}
+.verification {
+  background: rgba(5,150,105,0.08);
+  border: 1px solid rgba(5,150,105,0.2);
+  border-radius: 8px;
+  padding: 1rem;
+  margin-top: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--success);
+  font-weight: 600;
+}
+
+/* RECOMMENDATION BOX */
+.recommendation-box {
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+  border: 2px solid var(--success);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin: 1.5rem 0;
+}
+.recommendation-box::before {
+  content: 'RECOMENDACION DEL TUTOR';
+  display: inline-block;
+  background: var(--success);
+  color: white;
+  padding: 4px 16px;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin-bottom: 1rem;
+}
+.recommendation-box h4 {
+  color: var(--success);
+  margin-top: 0.5rem !important;
+}
+
+/* RESOURCE LIST */
+.resource-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.resource-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: rgba(30,58,95,0.03);
+  border-radius: 10px;
+  text-decoration: none;
+  color: var(--text);
+  transition: all 0.2s;
+  border: 1px solid transparent;
+}
+.resource-item:hover {
+  background: rgba(30,58,95,0.06);
+  border-color: var(--border);
+  transform: translateX(4px);
+}
+.resource-item .res-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+.resource-item .res-info { flex: 1; }
+.resource-item .res-title {
+  font-weight: 600;
+  font-size: 0.95rem;
+  display: block;
+}
+.resource-item .res-desc {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.resource-item .res-type {
+  font-size: 0.7rem;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.res-type.video { background: rgba(245,158,11,0.15); color: var(--accent); }
+.res-type.pdf { background: rgba(220,38,38,0.1); color: var(--danger); }
+.res-type.web { background: rgba(30,58,95,0.1); color: var(--primary); }
+.res-type.course { background: rgba(5,150,105,0.1); color: var(--success); }
+.res-type.practice { background: rgba(139,92,246,0.1); color: #8b5cf6; }
+
+/* CHECKLIST */
+.checklist {
+  list-style: none;
+  margin: 0 !important;
+}
+.checklist li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.95rem;
+}
+.checklist li:last-child { border-bottom: none; }
+.check-box {
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  color: white;
+}
+.check-box:hover { border-color: var(--success); }
+.check-box.checked {
+  background: var(--success);
+  border-color: var(--success);
+}
+
+/* PRACTICE RECOMMENDATIONS */
+.practice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+.practice-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.25rem;
+  transition: all 0.3s;
+}
+.practice-card:hover {
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+}
+.practice-card .practice-level {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 3px 10px;
+  border-radius: 12px;
+  display: inline-block;
+  margin-bottom: 0.75rem;
+}
+.practice-level.beginner { background: rgba(5,150,105,0.1); color: var(--success); }
+.practice-level.intermediate { background: rgba(245,158,11,0.1); color: var(--accent-hover); }
+.practice-level.advanced { background: rgba(220,38,38,0.1); color: var(--danger); }
+.practice-card h4 {
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+}
+.practice-card p {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 0.75rem;
+}
+.practice-card .practice-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+.practice-card .practice-link:hover { color: var(--accent); }
+
+/* TIPS */
+.tips-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+.tip-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.25rem;
+}
+.tip-card .tip-num {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+  margin-bottom: 0.75rem;
+}
+.tip-card h4 {
+  font-size: 0.95rem;
+  margin-bottom: 0.5rem;
+}
+.tip-card p {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+/* FOOTER */
+.site-footer {
+  background: var(--primary);
+  color: white;
+  padding: 3rem;
+  margin-top: 3rem;
+  border-radius: var(--radius) var(--radius) 0 0;
+  margin-left: -3rem;
+  margin-right: -3rem;
+  margin-bottom: -2.5rem;
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 2rem;
+  max-width: 900px;
+}
+.footer-col h4 {
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 1rem;
+  opacity: 0.8;
+}
+.footer-col a {
+  display: block;
+  color: rgba(255,255,255,0.7);
+  text-decoration: none;
+  padding: 4px 0;
+  font-size: 0.9rem;
+  transition: color 0.2s;
+}
+.footer-col a:hover { color: white; }
+.footer-bottom {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  text-align: center;
+  font-size: 0.85rem;
+  opacity: 0.6;
+}
+
+/* RESPONSIVE */
+@media (max-width: 1024px) {
+  .sidebar { width: 260px; }
+  .main-content { margin-left: 260px; }
+}
+@media (max-width: 768px) {
+  .sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.3s;
+    width: 280px;
+  }
+  .sidebar.open { transform: translateX(0); }
+  .main-content { margin-left: 0; }
+  .mobile-menu-btn { display: block; }
+  .nav-links { display: none; }
+  .section { padding: 1.5rem; }
+  .hero { margin: -1.5rem -1.5rem 1.5rem -1.5rem; padding: 2rem 1.5rem; }
+  .hero h1 { font-size: 1.8rem; }
+  .tutor-widget { bottom: 16px; right: 16px; }
+  .site-footer { margin-left: -1.5rem; margin-right: -1.5rem; margin-bottom: -1.5rem; padding: 2rem 1.5rem; }
+}
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+@media print {
+  .navbar, .sidebar, .mobile-menu-btn, .tutor-widget { display: none !important; }
+  .main-content { margin-left: 0; margin-top: 0; }
+  .section { display: block !important; page-break-before: always; }
+  .section:first-child { page-break-before: avoid; }
+  .solution { display: block !important; }
+}
+</style>
+<base target="_blank">
+</head>
+<body>
+
+<!-- TUTOR WIDGET -->
+<div class="tutor-widget">
+  <div class="tutor-message" id="tutorMsg">
+    <div class="msg-header"><i class="fas fa-robot"></i> Tu Tutor Personal</div>
+    <p id="tutorText">Hola! Soy tu tutor de Algebra Lineal. Estoy aqui para guiarte paso a paso. Empieza por la Semana 1 cuando estes listo.</p>
+  </div>
+  <div class="tutor-avatar" onclick="toggleTutor()">
+    <i class="fas fa-graduation-cap"></i>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="#" class="nav-brand" onclick="showSection('inicio')">
+    <i class="fas fa-square-root-variable"></i>
+    <span>Tutor Algebra Lineal · UAEMex</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#" onclick="showSection('inicio')" class="active" id="nav-inicio"><i class="fas fa-home"></i> Inicio</a></li>
+    <li><a href="#" onclick="showSection('recursos')" id="nav-recursos"><i class="fas fa-book"></i> Recursos</a></li>
+    <li><a href="#" onclick="showSection('ejercicios')" id="nav-ejercicios"><i class="fas fa-pen"></i> Practica</a></li>
+    <li><a href="#" onclick="showSection('checklist')" id="nav-checklist"><i class="fas fa-check-double"></i> Checklist</a></li>
+  </ul>
+  <button class="mobile-menu-btn" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+</nav>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-title">Tu Camino de Aprendizaje</div>
+    <a href="#" class="sidebar-link active" onclick="showSection('semana1')" data-section="semana1">
+      <span class="week-num">1</span>
+      <span class="link-text">Matrices<br><span class="link-sub">Desde cero hasta operaciones</span></span>
+    </a>
+    <a href="#" class="sidebar-link" onclick="showSection('semana2')" data-section="semana2">
+      <span class="week-num">2</span>
+      <span class="link-text">Determinantes<br><span class="link-sub">2x2, 3x3, Laplace</span></span>
+    </a>
+    <a href="#" class="sidebar-link" onclick="showSection('semana3')" data-section="semana3">
+      <span class="week-num">3</span>
+      <span class="link-text">Sistemas de Ecuaciones<br><span class="link-sub">Gauss, Cramer, discusion</span></span>
+    </a>
+    <a href="#" class="sidebar-link" onclick="showSection('semana4')" data-section="semana4">
+      <span class="week-num">4</span>
+      <span class="link-text">Espacios Vectoriales<br><span class="link-sub">Subespacios y bases</span></span>
+    </a>
+    <a href="#" class="sidebar-link" onclick="showSection('semana5')" data-section="semana5">
+      <span class="week-num">5</span>
+      <span class="link-text">Vectores en R2 y R3<br><span class="link-sub">Operaciones y dependencia</span></span>
+    </a>
+    <a href="#" class="sidebar-link" onclick="showSection('semana6')" data-section="semana6">
+      <span class="week-num">6</span>
+      <span class="link-text">Transformaciones Lineales<br><span class="link-sub">Nucleo e imagen</span></span>
+    </a>
+    <a href="#" class="sidebar-link" onclick="showSection('semana7')" data-section="semana7">
+      <span class="week-num">7</span>
+      <span class="link-text">Valores y Vectores Propios<br><span class="link-sub">Eigenvalores y aplicaciones</span></span>
+    </a>
+    <a href="#" class="sidebar-link" onclick="showSection('semana8')" data-section="semana8">
+      <span class="week-num">8</span>
+      <span class="link-text">Repaso y Simulacro<br><span class="link-sub">Examen tipo UAEMex</span></span>
+    </a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-title">Herramientas del Tutor</div>
+    <a href="#" class="sidebar-link" onclick="showSection('recursos')" data-section="recursos">
+      <i class="fas fa-book-open" style="width:28px;text-align:center;"></i>
+      <span class="link-text">Biblioteca de Recursos</span>
+    </a>
+    <a href="#" class="sidebar-link" onclick="showSection('ejercicios')" data-section="ejercicios">
+      <i class="fas fa-dumbbell" style="width:28px;text-align:center;"></i>
+      <span class="link-text">Gimnasio de Ejercicios</span>
+    </a>
+    <a href="#" class="sidebar-link" onclick="showSection('checklist')" data-section="checklist">
+      <i class="fas fa-tasks" style="width:28px;text-align:center;"></i>
+      <span class="link-text">Checklist de Dominio</span>
+    </a>
+  </div>
+</aside>
+
+<main class="main-content" id="mainContent">
+
+<!-- INICIO -->
+<section class="section active" id="inicio">
+  <div class="hero">
+    <div class="hero-badge"><i class="fas fa-graduation-cap"></i> Tu Tutor Personal de Algebra Lineal</div>
+    <h1>Hola, futuro Actuario!</h1>
+    <p>Soy tu tutor virtual para Algebra Lineal. Te guiare paso a paso, desde lo mas basico hasta lo que necesitas para aprobar el examen interno de la UAEMex. Cada tema tiene ejemplos que van de menor a mayor dificultad, y te recomendare ejercicios para fortalecer lo aprendido.</p>
+  </div>
+
+  <div class="content-block">
+    <h3><span class="icon"><i class="fas fa-compass"></i></span>Como Funciona Este Tutor</h3>
+    <p><strong>1. Lee la explicacion</strong> — Te explico cada concepto como lo haria un profesor particular.<br>
+    <strong>2. Estudia los ejemplos progresivos</strong> — Desde lo mas facil hasta lo mas dificil, con contexto de actuaria.<br>
+    <strong>3. Practica con ejercicios recomendados</strong> — Al final de cada tema, te digo exactamente que ejercicios hacer y donde encontrarlos.<br>
+    <strong>4. Usa el checklist</strong> — Marca lo que dominas y ve tu progreso.</p>
+  </div>
+
+  <div class="content-block">
+    <h3><span class="icon"><i class="fas fa-road"></i></span>Tu Ruta de Aprendizaje (8 Semanas)</h3>
+    <div class="card-grid">
+      <div class="card" onclick="showSection('semana1')">
+        <div class="card-icon blue"><i class="fas fa-table"></i></div>
+        <h3>Semana 1: Matrices</h3>
+        <p>Desde "que es una matriz" hasta multiplicar matrices complejas. Con ejemplos de polizas de seguro.</p>
+      </div>
+      <div class="card" onclick="showSection('semana2')">
+        <div class="card-icon orange"><i class="fas fa-calculator"></i></div>
+        <h3>Semana 2: Determinantes</h3>
+        <p>2x2, 3x3 con Sarrus, y Laplace para matrices grandes. Detector de sistemas validos.</p>
+      </div>
+      <div class="card" onclick="showSection('semana3')">
+        <div class="card-icon green"><i class="fas fa-project-diagram"></i></div>
+        <h3>Semana 3: Sistemas de Ecuaciones</h3>
+        <p>Gauss paso a paso, Cramer, y como discutir sistemas con parametros. Ejemplos de asignacion de primas.</p>
+      </div>
+      <div class="card" onclick="showSection('semana4')">
+        <div class="card-icon purple"><i class="fas fa-cube"></i></div>
+        <h3>Semana 4: Espacios Vectoriales</h3>
+        <p>Bases, dimensiones, y por que importan para la regresion multiple en actuaria.</p>
+      </div>
+      <div class="card" onclick="showSection('semana5')">
+        <div class="card-icon blue"><i class="fas fa-arrows-alt"></i></div>
+        <h3>Semana 5: Vectores en R2 y R3</h3>
+        <p>Producto punto, cruz, y dependencia lineal. Correlacion entre variables de riesgo.</p>
+      </div>
+      <div class="card" onclick="showSection('semana6')">
+        <div class="card-icon orange"><i class="fas fa-random"></i></div>
+        <h3>Semana 6: Transformaciones Lineales</h3>
+        <p>Nucleo e imagen. Como cambian las primas bajo escenarios de inflacion o recesion.</p>
+      </div>
+      <div class="card" onclick="showSection('semana7')">
+        <div class="card-icon red"><i class="fas fa-atom"></i></div>
+        <h3>Semana 7: Eigenvalores</h3>
+        <p>Los "modos naturales" de un sistema. Cadenas de Markov y series de tiempo.</p>
+      </div>
+      <div class="card" onclick="showSection('semana8')">
+        <div class="card-icon green"><i class="fas fa-flag-checkered"></i></div>
+        <h3>Semana 8: Simulacro de Examen</h3>
+        <p>Repaso integral y examen tipo UAEMex. Consejos finales del tutor.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="tutorial-box">
+    <h4>Mensaje de tu Tutor</h4>
+    <p>"No te preocupes si no entiendes algo a la primera. La Algebra Lineal es como aprender un nuevo idioma: al principio todo suena extrano, pero con practica se vuelve natural. Yo estare aqui en cada paso, explicandote por que cada cosa importa para tu carrera de Actuaria."</p>
+    <p style="margin-top:1rem;font-weight:600;color:var(--accent-hover);">— Tu Tutor Virtual</p>
+  </div>
+</section>
+
+<!-- SEMANA 1: MATRICES -->
+<section class="section" id="semana1">
+  <div class="section-header">
+    <span class="week-tag"><i class="fas fa-calendar-week"></i> Semana 1</span>
+    <h2><i class="fas fa-table"></i> Matrices: Desde Cero hasta Operaciones Complejas</h2>
+    <p>8 horas · Empezamos desde lo mas basico · Ejemplos progresivos con contexto actuarial</p>
+  </div>
+
+  <div class="tutorial-box">
+    <h4>Bienvenido a tu primera semana!</h4>
+    <p>En esta semana vamos a entender que es una matriz como si fuera una hoja de Excel. No necesitas saber nada previo. Al final, seras capaz de multiplicar matrices y entender por que las aseguradoras las usan para todo.</p>
+  </div>
+
+  <!-- EXPLICACION BASE -->
+  <div class="content-block">
+    <h3><span class="icon"><i class="fas fa-lightbulb"></i></span>Que es una Matriz? (Explicacion del Tutor)</h3>
+    <p>Imagina que trabajas en una aseguradora y tu jefe te pide un resumen de las primas mensuales. Tienes 2 sucursales y 3 tipos de polizas. Como lo organizas?</p>
+    <p>En una <strong>matriz</strong>, cada fila es una sucursal y cada columna es un tipo de poliza. Es como una tabla de Excel, pero con reglas matematicas especiales.</p>
+    <div class="math-display">
+      Primas (miles de pesos):<br><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Vida&nbsp;&nbsp;Auto&nbsp;&nbsp;Hogar<br>
+      Norte [ 450&nbsp;&nbsp;&nbsp;320&nbsp;&nbsp;&nbsp;280 ]<br>
+      Sur&nbsp;&nbsp; [ 510&nbsp;&nbsp;&nbsp;380&nbsp;&nbsp;&nbsp;310 ]
+    </div>
+    <p>Esta matriz es de <strong>2x3</strong> (2 filas, 3 columnas). En actuaria, las matrices representan tablas de mortalidad, matrices de transicion entre estados (activo, jubilado, fallecido), y portafolios de riesgo.</p>
+  </div>
+
+  <!-- EJEMPLOS PROGRESIVOS -->
+  <div class="content-block">
+    <h3><span class="icon"><i class="fas fa-layer-group"></i></span>Ejemplos Progresivos: De Facil a Dificil</h3>
+
+    <!-- NIVEL BASICO -->
+    <div class="example-level level-basic">
+      <div class="example-level-header" onclick="toggleExample(this)">
+        <i class="fas fa-seedling"></i> Nivel 1: Identificar una Matriz (Facil)
+        <i class="fas fa-chevron-down"></i>
+      </div>
+      <div class="example-level-content">
+        <p><strong>Ejemplo:</strong> Una aseguradora tiene datos de primas en dos ciudades:</p>
+        <div class="math-display">
+          Ciudad A: Vida=$500, Auto=$300, Hogar=$250<br>
+          Ciudad B: Vida=$600, Auto=$350, Hogar=$280
+        </div>
+        <p><strong>Pregunta:</strong> Escribe esto como una matriz 2x3.</p>
+        <p><strong>Solucion del tutor:</strong></p>
+        <div class="math-display">
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Vida&nbsp;Auto&nbsp;Hogar<br>
+          A = [ 500&nbsp;&nbsp;300&nbsp;&nbsp;250 ]<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[ 600&nbsp;&nbsp;350&nbsp;&nbsp;280 ]
+        </div>
+        <p><strong>Tip del tutor:</strong> Siempre etiqueta tus filas y columnas. En el examen, esto te ayuda a no confundirte.</p>
+      </div>
+    </div>
+
+    <!-- NIVEL MEDIO -->
+    <div class="example-level level-medium">
+      <div class="example-level-header" onclick="toggleExample(this)">
+        <i class="fas fa-tree"></i> Nivel 2: Operaciones Basicas (Medio)
+        <i class="fas fa-chevron-down"></i>
+      </div>
+      <div class="example-level-content">
+        <p><strong>Ejemplo:</strong> Tienes las primas de enero (A) y febrero (B):</p>
+        <div class="math-display">
+          A = [ 450&nbsp;&nbsp;320&nbsp;&nbsp;280 ]<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[ 510&nbsp;&nbsp;380&nbsp;&nbsp;310 ]<br><br>
+          B = [ 460&nbsp;&nbsp;330&nbsp;&nbsp;290 ]<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[ 520&nbsp;&nbsp;390&nbsp;&nbsp;320 ]
+        </div>
+        <p><strong>Pregunta 1:</strong> Calcula A + B (primas totales bimestrales).</p>
+        <p><strong>Solucion:</strong> Suma elemento a elemento:</p>
+        <div class="math-display">
+          A+B = [ 450+460&nbsp;&nbsp;320+330&nbsp;&nbsp;280+290 ]<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[ 510+520&nbsp;&nbsp;380+390&nbsp;&nbsp;310+320 ]<br><br>
+          = [ 910&nbsp;&nbsp;650&nbsp;&nbsp;570 ]<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;[1030&nbsp;&nbsp;770&nbsp;&nbsp;630 ]
+        </div>
+        <p><strong>Pregunta 2:</strong> Las primas suben 10% por inflacion. Calcula 1.10 * A.</p>
+        <p><strong>Solucion:</strong> Multiplica cada elemento por 1.10:</p>
+        <div class="math-display">
+          1.10 * A = [ 495&nbsp;&nbsp;352&nbsp;&nbsp;308 ]<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[ 561&nbsp;&nbsp;418&nbsp;&nbsp;341 ]
+        </div>
+        <p><strong>Tip del tutor:</strong> La multiplicacion por escalar es la operacion mas facil. Solo multiplica cada numero. No te confundas con la multiplicacion de matrices (eso viene despues).</p>
+      </div>
+    </div>
+
+    <!-- NIVEL AVANZADO -->
+    <div class="example-level level-advanced">
+      <div class="example-level-header" onclick="toggleExample(this)">
+        <i class="fas fa-mountain"></i> Nivel 3: Multiplicacion de Matrices (Avanzado)
+        <i class="fas fa-chevron-down"></i>
+      </div>
+      <div class="example-level-content">
+        <p><strong>Ejemplo contextualizado:</strong> Una aseguradora tiene 2 sucursales con 3 tipos de polizas. Cada poliza tiene una comision diferente para 2 agentes:</p>
+        <div class="math-display">
+          Primas A (2x3):&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Comisiones B (3x2):<br>
+          [ 450&nbsp;&nbsp;320&nbsp;&nbsp;280 ]&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[ 0.05&nbsp;&nbsp;0.03 ]<br>
+          [ 510&nbsp;&nbsp;380&nbsp;&nbsp;310 ]&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[ 0.04&nbsp;&nbsp;0.02 ]<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[ 0.06&nbsp;&nbsp;0.04 ]
+        </div>
+        <p><strong>Pregunta:</strong> Calcula A x B (comisiones totales por sucursal y agente).</p>
+        <p><strong>Solucion paso a paso del tutor:</strong></p>
+        <p>Para multiplicar matrices, cada elemento (i,j) del resultado es la <strong>fila i de A</strong> multiplicada punto a punto por la <strong>columna j de B</strong>, y luego sumamos.</p>
+        <p><strong>Elemento (1,1)</strong> — Fila 1 de A por Columna 1 de B:</p>
+        <div class="math-display">
+          450*0.05 + 320*0.04 + 280*0.06<br>
+          = 22.50 + 12.80 + 16.80 = 52.10
+        </div>
+        <p><strong>Elemento (1,2)</strong> — Fila 1 de A por Columna 2 de B:</p>
+        <div class="math-display">
+          450*0.03 + 320*0.02 + 280*0.04<br>
+          = 13.50 + 6.40 + 11.20 = 31.10
+        </div>
+        <p><strong>Elemento (2,1)</strong> — Fila 2 de A por Columna 1 de B:</p>
+        <div class="math-display">
+          510*0.05 + 380*0.04 + 310*0.06<br>
+          = 25.50 + 15.20 + 18.60 = 59.30
+        </div>
+        <p><strong>Elemento (2,2)</strong> — Fila 2 de A por Columna 2 de B:</p>
+        <div class="math-display">
+          510*0.03 + 380*0.02 + 310*0.04<br>
+          = 15.30 + 7.60 + 12.40 = 35.30
+        </div>
+        <p><strong>Resultado final:</strong></p>
+        <div class="math-display">
+          A x B = [ 52.10&nbsp;&nbsp;31.10 ]<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[ 59.30&nbsp;&nbsp;35.30 ]<br><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Agente1&nbsp;&nbsp;Agente2<br>
+          Norte [ 52.10&nbsp;&nbsp;&nbsp;31.10 ]<br>
+          Sur&nbsp;&nbsp;&nbsp;[ 59.30&nbsp;&nbsp;&nbsp;35.30 ]
+        </div>
+        <p><strong>Tip del tutor:</strong> La multiplicacion de matrices NO es conmutativa. A x B != B x A. En actuaria, el orden importa: primas x comisiones da comisiones totales, pero comisiones x primas no tiene sentido practico.</p>
+        <p><strong>Regla mnemotecnica del tutor:</strong> "Fila por columna, suma y guarda". Repite esto mentalmente mientras multiplicas.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIPOS DE MATRICES -->
+  <div class="content-block">
+    <h3><span class="icon"><i class="fas fa-shapes"></i></span>Tipos de Matrices que DEBES Conocer</h3>
+    <table class="data-table">
+      <tr><th>Tipo</th><th>Como se ve</th><th>Ejemplo en Actuaria</th></tr>
+      <tr><td><strong>Cuadrada</strong></td><td>Mismo numero de filas y columnas (nxn)</td><td>Matriz de transicion de estados (activo→jubilado→fallecido)</td></tr>
+      <tr><td><strong>Diagonal</strong></td><td>Solo numeros en la diagonal, resto ceros</td><td>Descuentos por categoria de riesgo (solo aplica a cada tipo)</td></tr>
+      <tr><td><strong>Identidad (I)</strong></td><td>Diagonal de 1s, todo lo demas 0</td><td>Es como el numero 1 en multiplicacion: A x I = A</td></tr>
+      <tr><td><strong>Triangular superior</strong></td><td>Ceros debajo de la diagonal</td><td>Sistemas escalonados listos para resolver</td></tr>
+      <tr><td><strong>Simetrica</strong></td><td>A = A^T (espejada en la diagonal)</td><td>Matrices de correlacion de riesgos (correlacion A→B = B→A)</td></tr>
+      <tr><td><strong>Nula</strong></td><td>Todos los elementos son 0</td><td>Caso base: sin primas, sin riesgo</td></tr>
+    </table>
+  </div>
+
+  <!-- RECOMENDACIONES -->
+  <div class="recommendation-box">
+    <h4>Tu Plan de Practica para esta Semana</h4>
+    <p>Ahora que entiendes la teoria, necesitas <strong>practicar</strong>. Aqui te recomiendo exactamente que hacer:</p>
+    <div class="practice-grid">
+      <div class="practice-card">
+        <span class="practice-level beginner">Principiante</span>
+        <h4>Identificar y sumar matrices</h4>
+        <p>5 ejercicios de identificar dimensiones y sumar matrices. Perfecto para empezar.</p>
+        <a href="https://www.khanacademy.org/math/linear-algebra/vectors-and-spaces/matrices-intro/e/matrix_dimensions" target="_blank" class="practice-link">
+          <i class="fas fa-external-link-alt"></i> Ir a Khan Academy
+        </a>
+      </div>
+      <div class="practice-card">
+        <span class="practice-level intermediate">Intermedio</span>
+        <h4>Multiplicar matrices 2x2 y 2x3</h4>
+        <p>10 ejercicios de multiplicacion. Practica hasta que sea automatico.</p>
+        <a href="https://www.khanacademy.org/math/linear-algebra/vectors-and-spaces/matrices-intro/e/multiplying_a_matrix_by_a_matrix" target="_blank" class="practice-link">
+          <i class="fas fa-external-link-alt"></i> Ir a Khan Academy
+        </a>
+      </div>
+      <div class="practice-card">
+        <span class="practice-level advanced">Avanzado</span>
+        <h4>Matrices con contexto actuarial</h4>
+        <p>Resuelve problemas donde las matrices representan polizas, comisiones, o transiciones.</p>
+        <a href="https://www.ugr.es/~jagalvez/pdfs/M1_T5.pdf" target="_blank" class="practice-link">
+          <i class="fas fa-file-pdf"></i> PDF UGR — Ejercicios
+        </a>
+      </div>
+    </div>
+    <p style="margin-top:1rem;"><strong>Consejo del tutor:</strong> No pases a la Semana 2 hasta que puedas multiplicar dos matrices 3x3 en menos de 5 minutos sin errores. La velocidad y precision son clave en el examen.</p>
+  </div>
+
+  <!-- RECURSOS -->
+  <div class="content-block">
+    <h3><span class="icon"><i class="fas fa-book-open"></i></span>Recursos Recomendados para esta Semana</h3>
+    <div class="resource-list">
+      <a href="https://www.khanacademy.org/math/linear-algebra/vectors-and-spaces/matrices-intro/v/introduction-to-the-matrix" target="_blank" class="resource-item">
+        <div class="res-icon" style="background:rgba(245,158,11,0.15);color:var(--accent);"><i class="fab fa-youtube"></i></div>
+        <div class="res-info"><span class="res-title">Khan Academy — Introduccion a Matrices</span><span class="res-desc">Video perfecto para empezar desde cero. 12 minutos.</span></div>
+        <span class="res-type video">Video</span>
+      </a>
+      <a href="https://www.khanacademy.org/math/linear-algebra/vectors-and-spaces/matrices-intro/v/multiplying-a-matrix-by-a-matrix" target="_blank" class="resource-item">
+        <div class="res-icon" style="background:rgba(245,158,11,0.15);color:var(--accent);"><i class="fab fa-youtube"></i></div>
+        <div class="res-info"><span class="res-title">Khan Academy — Multiplicacion de Matrices</span><span class="res-desc">Explicacion visual paso a paso. 18 minutos.</span></div>
+        <span class="res-type video">Video</span>
+      </a>
+      <a href="https://www.ugr.es/~jagalvez/pdfs/M1_T5.pdf" target="_blank" class="resource-item">
+        <div class="res-icon" style="background:rgba(220,38,38,0.1);color:var(--danger);"><i class="fas fa-file-pdf"></i></div>
+        <div class="res-info"><span class="res-title">UGR — Matrices: Teoria y Ejercicios</span><span class="res-desc">PDF con ejercicios resueltos. Ideal para practicar.</span></div>
+        <span class="res-type pdf">PDF</span>
+      </a>
+      <a href="https://www.utadeo.edu.co/sites/tadeo/files/node/publication/field_attached_file/pdf-_algebra_lineal_-digital-_completo-_11-21.pdf" target="_blank" class="resource-item">
+        <div class="res-icon" style="background:rgba(220,38,38,0.1);color:var(--danger);"><i class="fas fa-file-pdf"></i></div>
+        <div class="res-info"><span class="res-title">UTadeo — Capitulo 1: Matrices</span><span class="res-desc">Libro digital con ejemplos detallados.</span></div>
+        <span class="res-type pdf">PDF</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- MENSAJE DEL TUTOR -->
+  <div class="tutorial-box">
+    <h4>Antes de que pases a la Semana 2...</h4>
+    <p>Domina esto primero:</p>
+    <ul>
+      <li>Identificar dimensiones de cualquier matriz (filas x columnas)</li>
+      <li>Sumar y restar matrices del mismo tamano</li>
+      <li>Multiplicar una matriz por un numero (escalar)</li>
+      <li>Multiplicar dos matrices: fila por columna, suma y guarda</li>
+      <li>Saber que A x B != B x A (no es conmutativa)</li>
+      <li>Identificar tipos: cuadrada, diagonal, identidad, triangular, simetrica</li>
+    </ul>
+    <p style="margin-top:1rem;font-weight:600;">Si puedes hacer todo esto sin mirar apuntes, estas listo para la Semana 2. Si no, practica 30 minutos mas y vuelve a intentar.</p>
+  </div>
+</section>
+
+<!-- SEMANA 2: DETERMINANTES -->
+<section class="section" id="semana2">
+  <div class="section-header">
+    <span class="week-tag"><i class="fas fa-calendar-week"></i> Semana 2</span>
+    <h2><i class="fas fa-calculator"></i> Determinantes: El Detector de Sistemas</h2>
+    <p>8 horas · Desde 2x2 hasta Laplace · Ejemplos progresivos con verificacion</p>
+  </div>
+
+  <div class="tutorial-box">
+    <h4>Bienvenido a la Semana 2!</h4>
+    <p>Esta semana aprenderas a calcular un numero magico llamado <strong>determinante</strong>. Este numero te dice si un sistema de ecuaciones tiene solucion o no. Es como un detector de problemas: si da cero, algo esta mal en tus datos.</p>
+  </div>
+
+  <div class="content-block">
+    <h3><span class="icon"><i class="fas fa-lightbulb"></i></span>Que es un Determinante? (Explicacion del Tutor)</h3>
+    <p>El determinante es un <strong>numero</strong> que extraemos de una matriz cuadrada. Piensa en el como el "indicador de salud" de una matriz:</p>
+    <ul>
+      <li><strong>Determinante != 0</strong> → La matriz es sana, tiene inversa, el sistema tiene solucion unica.</li>
+      <li><strong>Determinante = 0</strong> → La matriz esta "enferma", no tiene inversa, el sistema puede no tener solucion o tener infinitas.</li>
+    </ul>
+    <p>En actuaria: si estas calculando primas y tu determinante da cero, significa que tus ecuaciones son redundantes o contradictorias. No puedes encontrar una solucion unica.</p>
+  </div>
+
+  <div class="content-block">
+    <h3><span class="icon"><i class="fas fa-layer-group"></i></span>Ejemplos Progresivos: De Facil a Dificil</h3>
+
+    <div class="example-level level-basic">
+      <div class="example-level-header" onclick="toggleExample(this)">
+        <i class="fas fa-seedling"></i> Nivel 1: Determinante 2x2 (Facil)
+        <i class="fas fa-chevron-down"></i>
+      </div>
+      <div class="example-level-content">
+        <p><strong>Formula:</strong> Para una matriz 2x2:</p>
+        <div class="math-display">
+          | a&nbsp;&nbsp;b |<br>
+          | c&nbsp;&nbsp;d |&nbsp;&nbsp;=&nbsp;&nbsp;a*d - b*c<br><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"AD menos BC"
+        </div>
+        <p><strong>Ejemplo:</strong> Calcula el determinante de:</p>
+        <div class="math-display">
+          | 4&nbsp;&nbsp;2 |<br>
+          | 3&nbsp;&nbsp;5 |
+        </div>
+        <p><strong>Solucion del tutor:</strong></p>
+        <div class="math-display">
+          = 4*5 - 2*3<br>
+          = 20 - 6<br>
+          = 14<br><br>
+          Como 14 != 0, la matriz es invertible.
+        </div>
+        <p><strong>Ejemplo actuarial:</strong> Una matriz 2x2 representa transicion entre dos estados (activo/retirado). Si el determinante es 14 (no cero), hay flujo real de personas entre estados. Si fuera 0, estarian en equilibrio perfecto.</p>
+        <p><strong>Tip del tutor:</strong> Memoriza "AD menos BC". Dilo en voz alta mientras practicas. Es la formula mas usada en el examen.</p>
+      </div>
+    </div>
+
+    <div class="example-level level-medium">
+      <div class="example-level-header" onclick="toggleExample(this)">
+        <i class="fas fa-tree"></i> Nivel 2: Regla de Sarrus para 3x3 (Medio)
+        <i class="fas fa-chevron-down"></i>
+      </div>
+      <div class="example-level-content">
+        <p><strong>Metodo:</strong> Copia las dos primeras columnas a la derecha. Suma las diagonales descendentes, resta las ascendentes.</p>
+        <p><strong>Ejemplo:</strong></p>
+        <div class="math-display">
+          | 2&nbsp;&nbsp;-1&nbsp;&nbsp;&nbsp;3 |<br>
+          | 1&nbsp;&nbsp;&nbsp;0&nbsp;&nbsp;&nbsp;2 |<br>
+          | 3&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;-1 |
+        </div>
+        <p><strong>Paso 1:</strong> Copiar columnas:</p>
+        <div class="math-display">
+          | 2&nbsp;&nbsp;-1&nbsp;&nbsp;&nbsp;3 |&nbsp;&nbsp;2&nbsp;&nbsp;-1<br>
+          | 1&nbsp;&nbsp;&nbsp;0&nbsp;&nbsp;&nbsp;2 |&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;0<br>
+          | 3&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;-1 |&nbsp;&nbsp;3&nbsp;&nbsp;&nbsp;1
+        </div>
+        <p><strong>Paso 2:</strong> Diagonales descendentes (sumar):</p>
+        <div class="math-display">
+          2*0*(-1) + (-1)*2*3 + 3*1*1<br>
+          = 0 + (-6) + 3 = -3
+        </div>
+        <p><strong>Paso 3:</strong> Diagonales ascendentes (restar):</p>
+        <div class="math-display">
+          3*0*3 + 2*2*1 + (-1)*1*(-1)<br>
+          = 0 + 4 + 1 = 5
+        </div>
+        <p><strong>Paso 4:</strong> Resultado:</p>
+        <div class="math-display">
+          Determinante = (-3) - (5) = -8
+        </div>
+        <p><strong>Tip del tutor:</strong> Sarrus solo funciona para 3x3. Para matrices mas grandes, usa Laplace. Muchos estudiantes cometen el error de usar Sarrus en 4x4. ¡No lo hagas!</p>
+      </div>
+    </div>
+
+    <div class="example-level level-advanced">
+      <div class="example-level-header" onclick="toggleExample(this)">
+        <i class="fas fa-mountain"></i> Nivel 3: Desarrollo de Laplace (Avanzado)
+        <i class="fas fa-chevron-down"></i>
+      </div>
+      <div class="example-level-content">
+        <p><strong>Cuando usarlo:</strong> Para matrices 4x4 o mayores, o cuando una fila/columna tiene muchos ceros.</p>
+        <p><strong>Formula:</strong></p>
+        <div class="math-display">
+          delta_ij = (-1)^(i+j) * |M_ij|<br><br>
+          Donde M_ij es la matriz que queda<br>
+          al eliminar la fila i y columna j.
+        </div>
+        <p><strong>Ejemplo:</strong> Calcula por Laplace usando la fila 2 (tiene un cero):</p>
+        <div class="math-display">
+          | 2&nbsp;&nbsp;-1&nbsp;&nbsp;&nbsp;3 |<br>
+          | 1&nbsp;&nbsp;&nbsp;0&nbsp;&nbsp;&nbsp;2 |&nbsp;&nbsp;&nbsp;&lt;-- Fila 2 tiene un 0<br>
+          | 3&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;-1 |
+        </div>
+        <p><strong>Solucion paso a paso:</strong></p>
+        <p>Desarrollamos por la fila 2:</p>
+        <div class="math-display">
+          det = (-1)^(2+1) * 1 * |[-1,3],[1,-1]|<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+ (-1)^(2+2) * 0 * |...|<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+ (-1)^(2+3) * 2 * |[2,-1],[3,1]|
+        </div>
+        <p>El termino del medio es cero, asi que solo calculamos dos determinantes 2x2:</p>
+        <div class="math-display">
+          Menor 1: |[-1&nbsp;&nbsp;3]| = (-1)*(-1) - 3*1 = 1 - 3 = -2<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|[ 1 -1]|<br><br>
+          Menor 3: |[2&nbsp;-1]| = 2*1 - (-1)*3 = 2 + 3 = 5<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|[3&nbsp;&nbsp;1]|
+        </div>
+        <p>Combinamos con los signos:</p>
+        <div class="math-display">
+          = (-1)^3 * 1 * (-2) + 0 + (-1)^5 * 2 * 5<br>
+          = (-1) * (-2) + (-1) * 10<br>
+          = 2 - 10 = -8
+        </div>
+        <p><strong>Verificacion:</strong> El mismo resultado que con Sarrus (-8). ¡Correcto!</p>
+        <p><strong>Tip del tutor:</strong> Siempre elige la fila o columna con mas ceros. Cada cero te ahorra calcular un determinante completo. En el examen, esto te puede ahorrar 5 minutos.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <h3><span class="icon"><i class="fas fa-list-check"></i></span>Propiedades de los Determinantes (Memorizalas)</h3>
+    <table class="data-table">
+      <tr><th>Propiedad</th><th>Que significa</th><th>Ejemplo</th></tr>
+      <tr><td>|A| = |A^T|</td><td>Trasponer no cambia el determinante</td><td>La matriz y su traspuesta tienen el mismo determinante</td></tr>
+      <tr><td>Intercambiar filas</td><td>Cambia el signo del determinante</td><td>Si |A| = 5, al intercambiar dos filas |A| = -5</td></tr>
+      <tr><td>Multiplicar fila por k</td><td>Multiplica el determinante por k</td><td>Si multiplicas una fila por 3, el determinante se triplica</td></tr>
+      <tr><td>Fila combinacion de otras</td><td>Determinante = 0</td><td>Si fila 3 = fila 1 + fila 2, entonces |A| = 0</td></tr>
+      <tr><td>|A * B| = |A| * |B|</td><td>El determinante del producto es el producto de determinantes</td><td>Facilita calculos con matrices grandes</td></tr>
+      <tr><td>|A^(-1)| = 1/|A|</td><td>El determinante de la inversa es el inverso del determinante</td><td>Solo si |A| != 0 (si es 0, no existe inversa)</td></tr>
+    </table>
+  </div>
+
+  <div class="recommendation-box">
+    <h4>Tu Plan de Practica para esta Semana</h4>
+    <div class="practice-grid">
+      <div class="practice-card">
+        <span class="practice-level beginner">Principiante</span>
+        <h4>Determinantes 2x2 (20 ejercicios)</h4>
+        <p>Practica hasta que calcular ad-bc te tome menos de 10 segundos.</p>
+        <a href="https://www.khanacademy.org/math/linear-algebra/matrix-transformations/determinant-depth/v/introduction-to-the-determinant" target="_blank" class="practice-link">
+          <i class="fas fa-external-link-alt"></i> Khan Academy — Determinantes
+        </a>
+      </div>
+      <div class="practice-card">
+        <span class="practice-level intermediate">Intermedio</span>
+        <h4>Regla de Sarrus 3x3 (15 ejercicios)</h4>
+        <p>Practica la mecanica de copiar columnas y sumar/restar diagonales.</p>
+        <a href="https://www.ugr.es/~jagalvez/pdfs/M1_T5.pdf" target="_blank" class="practice-link">
+          <i class="fas fa-file-pdf"></i> PDF UGR — Ejercicios 3x3
+        </a>
+      </div>
+      <div class="practice-card">
+        <span class="practice-level advanced">Avanzado</span>
+        <h4>Laplace para matrices 4x4 (10 ejercicios)</h4>
+        <p>Elige siempre la fila/columna con mas ceros. Verifica con Sarrus cuando sea 3x3.</p>
+        <a href="https://ocw.uc3m.es/pluginfile.php/7428/mod_page/content/22/tema1_matricesdeterminantessistemas.pdf" target="_blank" class="practice-link">
+          <i class="fas fa-file-pdf"></i> UC3M — Laplace avanzado
+        </a>
+      </div>
+    </div>
+    <p style="margin-top:1rem;"><strong>Consejo del tutor:</strong> Crea tarjetas de memoria (flashcards) con las 6 propiedades. Repasalas cada dia durante 5 minutos. En el examen, las propiedades te permiten resolver problemas sin calcular todo.</p>
+  </div>
+
+  <div class="content-block">
+    <h3><span class="icon"><i class="fas fa-book-open"></i></span>Recursos Recomendados para esta Semana</h3>
+    <div class="resource-list">
+      <a href="https://www.khanacademy.org/math/linear-algebra/matrix-transformations/determinant-depth/v/introduction-to-the-determinant" target="_blank" class="resource-item">
+        <div class="res-icon" style="background:rgba(245,158,11,0.15);color:var(--accent);"><i class="fab fa-youtube"></i></div>
+        <div class="res-info"><span class="res-title">Khan Academy — Introduccion a Determinantes</span><span class="res-desc">Explicacion visual del concepto. 10 minutos.</span></div>
+        <span class="res-type video">Video</span>
+      </a>
+      <a href="https://www.khanacademy.org/math/linear-algebra/matrix-transformations/determinant-depth/v/rule-of-sarrus-of-determinants" target="_blank" class="resource-item">
+        <div class="res-icon" style="background:rgba(245,158,11,0.15);color:var(--accent);"><i class="fab fa-youtube"></i></div>
+        <div class="res-info"><span class="res-title">Khan Academy — Regla de Sarrus</span><span class="res-desc">Como calcular determinantes 3x3. 8 minutos.</span></div>
+        <span class="res-type video">Video</span>
+      </a>
+      <a href="https://www.ugr.es/~jagalvez/pdfs/M1_T5.pdf" target="_blank" class="resource-item">
+        <div class="res-icon" style="background:rgba(220,38,38,0.1);color:var(--danger);"><i class="fas fa-file-pdf"></i></div>
+        <div class="res-info"><span class="res-title">UGR — Determinantes: Teoria y Ejercicios</span><span class="res-desc">PDF completo con ejercicios resueltos paso a paso.</span></div>
+        <span class="res-type pdf">PDF</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="tutorial-box">
+    <h4>Antes de que pases a la Semana 3...</h4>
+    <p>Domina esto primero:</p>
+    <ul>
+      <li>Calcular determinantes 2x2 en menos de 10 segundos</li>
+      <li>Calcular determinantes 3x3 con Sarrus sin errores</li>
+      <li>Usar Laplace para matrices 4x4 eligiendo la fila/columna con mas ceros</li>
+      <li>Saber las 6 propiedades clave de memoria</li>
+      <li>Interpretar el significado: determinante = 0 significa sistema sin solucion unica</li>
+    </ul>
+    <p style="margin-top:1rem;font-weight:600;">La Semana 3 (Sistemas de Ecuaciones) depende completamente de que sepas calcular determinantes. Si no dominas esto, Gauss y Cramer seran muy dificiles.</p>
+  </div>
+</section>
+
+<!-- SEMANA 3: SISTEMAS DE ECUACIONES -->
+<section class="section" id="semana3">
+  <div class="section-header">
+    <span class="week-tag"><i class="fas fa-calendar-week"></i> Semana 3</span>
+    <h2><i class="fas fa-project-diagram"></i> Sistemas de Ecuaciones: Gauss y Cramer</h2>
+    <p>10 horas · El corazon del examen · Ejemplos progresivos con discusion completa</p>
+  </div>
+
+  <div class="tutorial-box">
+    <h4>Atencion: Esta es la semana MAS IMPORTANTE</h4>
+    <p>El examen interno de la UAEMex pone mucho enfasis en sistemas de ecuaciones. Si dominas esta semana, ya tienes el 40% del examen asegurado. Te voy a explicar Gauss y Cramer como si fuera tu profesor particular.</p>
+  </div>
+
+  <div class="content-block">
+    <h3><span class="icon"><i class="fas fa-lightbulb"></i></span>Por que los Sistemas de Ecuaciones importan en Actuaria?</h3>
+    <p>Imagina que una aseguradora tiene 3 productos (vida, auto, hogar) y quiere saber cuanto cobrar por cada uno. Tienen 3 restricciones:</p>
+    <ul>
+      <li>El producto A cuesta el doble que B menos $100</li>
+      <li>El producto C cuesta lo mismo que A y B juntos</li>
+      <li>El total de los 3 productos debe ser $1,500</li>
+    </ul>
+    <p>Esto es un <strong>sistema de 3 ecuaciones con 3 incognitas</strong>. Resolverlo significa encontrar el precio exacto de cada producto. En actuaria, esto aparece en:</p>
+    <ul>
+      <li>Ajuste de curvas de mortalidad a puntos de datos</li>
+      <li>Asignacion de capital entre diferentes polizas</li>
+      <li>Calculo de reservas matematicas</li>
+    </ul>
+  </div>
+
+  <div class="content-block">
+    <h3><span class="icon"><i class="fas fa-layer-group"></i></span>Ejemplos Progresivos: De Facil a Dificil</h3>
+
+    <div class="example-level level-basic">
+      <div class="example-level-header" onclick="toggleExample(this)">
+        <i class="fas fa-seedling"></i> Nivel 1: Sistema 2x2 por Sustitucion (Facil)
+        <i class="fas fa-chevron-down"></i>
+      </div>
+      <div class="example-level-content">
+        <p><strong>Ejemplo:</strong> Una aseguradora vende dos polizas. Dos clientes compran combinaciones diferentes:</p>
+        <ul>
+          <li>Cliente 1: 1 poliza A + 1 poliza B = $500</li>
+          <li>Cliente 2: 2 polizas A + 1 poliza B = $800</li>
+        </ul>
+        <p><strong>Pregunta:</strong> Cuanto cuesta cada poliza?</p>
+        <p><strong>Solucion del tutor (metodo de sustitucion):</strong></p>
+        <div class="math-display">
+          Ecuacion 1: A + B = 500<br>
+          Ecuacion 2: 2A + B = 800
+        </div>
+        <p><strong>Paso 1:</strong> De la ecuacion 1, despejamos B:</p>
+        <div class="math-display">
+          B = 500 - A
+        </div>
+        <p><strong>Paso 2:</strong> Sustituimos en la ecuacion 2:</p>
+        <div class="math-display">
+          2A + (500 - A) = 800<br>
+          2A + 500 - A = 800<br>
+          A + 500 = 800<br>
+          A = 300
+        </div>
+        <p><strong>Paso 3:</strong> Sustituimos A en la ecuacion 1:</p>
+        <div class="math-display">
+          300 + B = 500<br>
+          B = 200
+        </div>
+        <p><strong>Verificacion:</strong></p>
+        <div class="math-display">
+          Ecuacion 1: 300 + 200 = 500 ✓<br>
+          Ecuacion 2: 2(300) + 200 = 800 ✓
+        </div>
+        <p><strong>Respuesta:</strong> La poliza A cuesta $300 y la poliza B cuesta $200.</p>
+        <p><strong>Tip del tutor:</strong> El metodo de sustitucion funciona bien para 2x2, pero para 3x3 o mas se vuelve muy largo. Ahi es donde entra Gauss.</p>
+      </div>
+    </div>
+
+    <div class="example-level level-medium">
+      <div class="example-level-header" onclick="toggleExample(this)">
+        <i class="fas fa-tree"></i> Nivel 2: Gauss para Sistema 3x3 (Medio)
+        <i class="fas fa-chevron-down"></i>
+      </div>
+      <div class="example-level-content">
+        <p><strong>Ejemplo:</strong> Tres productos de seguro con restricciones:</p>
+        <div class="math-display">
+          x + y + z = 6<br>
+          2x - y + z = 3<br>
+          x + 2y - z = 2
+        </div>
+        <p><strong>Metodo de Gauss:</strong> Convertimos la matriz ampliada a forma escalonada.</p>
+        <p><strong>Paso 1:</strong> Escribir la matriz ampliada:</p>
+        <div class="math-display">
+          [ 1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1 |&nbsp;&nbsp;6 ]<br>
+          [ 2&nbsp;&nbsp;-1&nbsp;&nbsp;&nbsp;1 |&nbsp;&nbsp;3 ]<br>
+          [ 1&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;-1 |&nbsp;&nbsp;2 ]
+        </div>
+        <p><strong>Paso 2:</strong> Hacer ceros debajo del primer pivote (columna 1):</p>
+        <p>F2 = F2 - 2*F1, F3 = F3 - F1:</p>
+        <div class="math-display">
+          [ 1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1 |&nbsp;&nbsp;6 ]<br>
+          [ 0&nbsp;&nbsp;-3&nbsp;&nbsp;-1 | -9 ]<br>
+          [ 0&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;-2 | -4 ]
+        </div>
+        <p><strong>Paso 3:</strong> Intercambiar F2 y F3 para tener pivote 1:</p>
+        <div class="math-display">
+          [ 1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1 |&nbsp;&nbsp;6 ]<br>
+          [ 0&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;-2 | -4 ]<br>
+          [ 0&nbsp;&nbsp;-3&nbsp;&nbsp;-1 | -9 ]
+        </div>
+        <p><strong>Paso 4:</strong> Hacer cero debajo del segundo pivote:</p>
+        <p>F3 = F3 + 3*F2:</p>
+        <div class="math-display">
+          [ 1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1 |&nbsp;&nbsp;6 ]<br>
+          [ 0&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;-2 | -4 ]<br>
+          [ 0&nbsp;&nbsp;&nbsp;0&nbsp;&nbsp;-7 |-21 ]
+        </div>
+        <p><strong>Paso 5:</strong> Sustitucion hacia atras:</p>
+        <div class="math-display">
+          De F3: -7z = -21 → z = 3<br>
+          De F2: y - 2(3) = -4 → y = 2<br>
+          De F1: x + 2 + 3 = 6 → x = 1
+        </div>
+        <p><strong>Respuesta:</strong> (x, y, z) = (1, 2, 3)</p>
+        <p><strong>Tip del tutor:</strong> Siempre verifica sustituyendo en las ecuaciones originales. Es la unica forma de asegurar que no cometiste un error de signo.</p>
+      </div>
+    </div>
+
+    <div class="example-level level-advanced">
+      <div class="example-level-header" onclick="toggleExample(this)">
+        <i class="fas fa-mountain"></i> Nivel 3: Sistema con Parametro + Discusion (Avanzado)
+        <i class="fas fa-chevron-down"></i>
+      </div>
+      <div class="example-level-content">
+        <p><strong>Ejemplo:</strong> Discute segun el valor de "a" en R:</p>
+        <div class="math-display">
+          ax + y + z = 1<br>
+          x + ay + z = 1<br>
+          x + y + az = 1
+        </div>
+        <p><strong>Este tipo de problema es FUNDAMENTAL en el examen UAEMex.</strong> El tutor te explica la estrategia paso a paso.</p>
+        <p><strong>Paso 1:</strong> Calcular el determinante de la matriz de coeficientes:</p>
+        <div class="math-display">
+          | a&nbsp;&nbsp;1&nbsp;&nbsp;1 |<br>
+          | 1&nbsp;&nbsp;a&nbsp;&nbsp;1 |<br>
+          | 1&nbsp;&nbsp;1&nbsp;&nbsp;a |
+        </div>
+        <p>Usando Sarrus:</p>
+        <div class="math-display">
+          = a*a*a + 1*1*1 + 1*1*1 - 1*a*1 - a*1*1 - 1*1*a<br>
+          = a^3 + 1 + 1 - a - a - a<br>
+          = a^3 - 3a + 2<br>
+          = (a-1)^2 * (a+2)
+        </div>
+        <p><strong>Paso 2:</strong> Analizar los casos:</p>
+        <p><strong>Caso 1: a != 1 y a != -2</strong></p>
+        <p>det(A) != 0 → <strong>Sistema compatible determinado</strong> (solucion unica). Usar Cramer.</p>
+        <p><strong>Caso 2: a = 1</strong></p>
+        <p>La matriz ampliada queda:</p>
+        <div class="math-display">
+          [ 1&nbsp;&nbsp;1&nbsp;&nbsp;1 | 1 ]<br>
+          [ 1&nbsp;&nbsp;1&nbsp;&nbsp;1 | 1 ]<br>
+          [ 1&nbsp;&nbsp;1&nbsp;&nbsp;1 | 1 ]
+        </div>
+        <p>Rango(A) = 1, Rango(A|b) = 1, N incognitas = 3</p>
+        <p>→ <strong>Compatible indeterminado</strong> (infinitas soluciones, 2 parametros libres)</p>
+        <p><strong>Caso 3: a = -2</strong></p>
+        <p>Matriz ampliada:</p>
+        <div class="math-display">
+          [-2&nbsp;&nbsp;1&nbsp;&nbsp;1 | 1 ]<br>
+          [ 1 -2&nbsp;&nbsp;1 | 1 ]<br>
+          [ 1&nbsp;&nbsp;1 -2 | 1 ]
+        </div>
+        <p>Rango(A) = 2, Rango(A|b) = 3</p>
+        <p>→ <strong>Incompatible</strong> (sin solucion)</p>
+        <p><strong>Tip del tutor:</strong> Este es el patron clasico del examen. Siempre que veas un parametro, calcula el determinante, factorizalo, y analiza los casos donde se anula. Practica este problema 5 veces hasta que lo hagas en menos de 10 minutos.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <h3><span class="icon"><i class="fas fa-balance-scale"></i></span>Gauss vs Cramer: Cuando usar cada uno?</h3>
+    <table class="data-table">
+      <tr><th>Situacion</th><th>Usa</th><th>Por que</th></tr>
+      <tr><td>Sistema 2x2 o 3x3, numeros simples</td><td><strong>Cramer</strong></td><td>Rapido, directo, menos pasos</td></tr>
+      <tr><td>Sistema 4x4 o mayor</td><td><strong>Gauss</strong></td><td>Cramer requiere calcular muchos determinantes</td></tr>
+      <tr><td>Sistema con parametros (a, b, k)</td><td><strong>Gauss</strong></td><td>Permite discutir todos los casos</td></tr>
+      <tr><td>Solo necesitas una variable</td><td><strong>Cramer</strong></td><td>Calcula solo esa variable, no todo el sistema</td></tr>
+      <tr><td>Examen UAEMex (sistema con parametro)</td><td><strong>Gauss</strong></td><td>El examen pide discusion completa</td></tr>
+    </table>
+  </div>
+
+  <div class="recommendation-box">
+    <h4>Tu Plan de Practica para esta Semana (CRITICO)</h4>
+    <div class="practice-grid">
+      <div class="practice-card">
+        <span class="practice-level beginner">Principiante</span>
+        <h4>Gauss para sistemas 3x3 numericos</h4>
+        <p>Resuelve 10 sistemas numericos. Enfocate en no cometer errores de signo.</p>
+        <a href="https://www.khanacademy.org/math/algebra/systems-of-linear-equations/introduction-to-systems-of-linear-equations/e/systems_of_equations" target="_blank" class="practice-link">
+          <i class="fas fa-external-link-alt"></i> Khan Academy — Sistemas
+        </a>
+      </div>
+      <div class="practice-card">
+        <span class="practice-level intermediate">Intermedio</span>
+        <h4>Cramer para sistemas 3x3</h4>
+        <p>Practica 10 sistemas con Cramer. Verifica siempre con sustitucion.</p>
+        <a href="https://www.ugr.es/~jagalvez/pdfs/M1_T5.pdf" target="_blank" class="practice-link">
+          <i class="fas fa-file-pdf"></i> PDF UGR — Sistemas
+        </a>
+      </div>
+      <div class="practice-card">
+        <span class="practice-level advanced">Avanzado</span>
+        <h4>Sistemas con parametro (5 ejercicios)</h4>
+        <p>ESTO ES EL EXAMEN. Practica hasta que la discusion sea automatica.</p>
+        <a href="https://ocw.uc3m.es/pluginfile.php/7428/mod_page/content/22/tema1_matricesdeterminantessistemas.pdf" target="_blank" class="practice-link">
+          <i class="fas fa-file-pdf"></i> UC3M — Sistemas con parametro
+        </a>
+      </div>
+    </div>
+    <p style="margin-top:1rem;"><strong>Consejo del tutor:</strong> Dedica el 60% de tu tiempo esta semana a sistemas con parametro. Es lo que mas vale en el examen y lo que mas errores cometen los estudiantes. Si dominas esto, el resto del examen se te hara facil.</p>
+  </div>
+
+  <div class="content-block">
+    <h3><span class="icon"><i class="fas fa-book-open"></i></span>Recursos Recomendados para esta Semana</h3>
+    <div class="resource-list">
+      <a href="https://www.khanacademy.org/math/algebra/systems-of-linear-equations/introduction-to-systems-of-linear-equations/v/solving-linear-systems-by-elimination" target="_blank" class="resource-item">
+        <div class="res-icon" style="background:rgba(245,158,11,0.15);color:var(--accent);"><i class="fab fa-youtube"></i></div>
+        <div class="res-info"><span class="res-title">Khan Academy — Gauss/Eliminacion</span><span class="res-desc">Explicacion paso a paso con ejemplos. 15 min.</span></div>
+        <span class="res-type video">Video</span>
+      </a>
+      <a href="https://www.khanacademy.org/math/algebra/systems-of-linear-equations/introduction-to-systems-of-linear-equations/v/solving-systems-using-matrices" target="_blank" class="resource-item">
+        <div class="res-icon" style="background:rgba(245,158,11,0.15);color:var(--accent);"><i class="fab fa-youtube"></i></div>
+        <div class="res-info"><span class="res-title">Khan Academy — Sistemas con Matrices</span><span class="res-desc">Como usar matrices para resolver sistemas. 12 min.</span></div>
+        <span class="res-type video">Video</span>
+      </a>
+      <a href="https://www.ugr.es/~jagalvez/pdfs/M1_T5.pdf" target="_blank" class="resource-item">
+        <div class="res-icon" style="background:rgba(220,38,38,0.1);color:var(--danger);"><i class="fas fa-file-pdf"></i></div>
+        <div class="res-info"><span class="res-title">UGR — Sistemas de Ecuaciones</span><span class="res-desc">PDF con Gauss, Cramer y discusion completa.</span></div>
+        <span class="res-type pdf">PDF</span>
+      </a>
+      <a href="https://aga.frba.utn.edu.ar/matrices-y-sistemas-de-ecuaciones-lineales/" target="_blank" class="resource-item">
+        <div class="res-icon" style="background:rgba(30,58,95,0.1);color:var(--primary);"><i class="fas fa-globe"></i></div>
+        <div class="res-info"><span class="res-title">UTN Argentina — Sistemas</span><span class="res-desc">Material academico con ejercicios de examen.</span></div>
+        <span class="res-type web">Web</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="tutorial-box">
+    <h4>Antes de que continues...</h4>
+    <p>Esta semana es la mas importante. No avances a la Semana 4 hasta que puedas:</p>
+    <ul>
+      <li>Resolver un sistema 3x3 por Gauss en menos de 8 minutos</li>
+      <li>Resolver un sistema 3x3 por Cramer en menos de 6 minutos</li>
+      <li>Discutir un sistema con parametro completo en menos de 12 minutos</li>
+      <li>Saber de memoria: Rango(A)=Rango(A|b)=n → determinado; Rango(A)=Rango(A|b)&lt;n → indeterminado; Rango(A)!=Rango(A|b) → incompatible</li>
+    </ul>
+    <p style="margin-top:1rem;font-weight:600;">Si no puedes hacer esto, repite los ejercicios de esta semana. Es mejor perder 2 dias aqui que fallar en el examen.</p>
+  </div>
+</section>
+
+<!-- SEMANA 4: ESPACIOS VECTORIALES -->
+<section class="section" id="semana4">
+  <div class="section-header">
+    <span class="week-tag"><i class="fas fa-calendar-week"></i> Semana 4</span>
+    <h2><i class="fas fa-cube"></i> Espacios Vectoriales: El Universo de tus Variables</h2>
+    <p>8 horas · Conceptos abstractos hechos concretos · Conexion con regresion multiple</p>
+  </div>
+
+  <div class="tutorial-box">
+    <h4>Semana 4: Donde todo empieza a conectar</h4>
+    <p>Hasta ahora has trabajado con matrices y sistemas. Ahora vamos a entender el "por que" detras de todo. Los espacios vectoriales explican por que la regresion multiple funciona en actuaria: combinar edad, genero, historial medico para predecir primas.</p>
+  </div>
+
+  <div class="content-block">
+    <h3><span class="icon"><i class="fas fa-lightbulb"></i></span>Explicacion del Tutor: Espacios Vectoriales sin Misterio</h3>
+    <p>Un <strong>espacio vectorial</strong> es simplemente un conjunto de "cosas" (vectores) donde puedes:</p>
+    <ul>
+      <li><strong>Sumar dos cosas</strong> → El resultado sigue estando en el conjunto</li>
+      <li><strong>Multiplicar por un numero</strong> → El resultado sigue estando en el conjunto</li>
+    </ul>
+    <p><strong>Ejemplo concreto:</strong> Todas las posibles primas de seguro que dependen de edad (x) y genero (y). Cada prima es un vector (x, y). Si sumas dos primas o multiplicas por un factor de ajuste, obtienes otra prima valida.</p>
+    <p><strong>Subespacio:</strong> Un "subconjunto cerrado". Ejemplo: todas las primas donde la edad es exactamente el doble de una constante de genero. Si sumas dos primas de este tipo, sigue siendo de este tipo.</p>
+    <p><strong>Base:</strong> El "minimo conjunto de vectores" que genera todo el espacio. Si tu base tiene 3 vectores, cualquier prima puede expresarse como combinacion de esas 3.</p>
+    <p><strong>Dimension:</strong> Numero de vectores en la base = numero de "grados de libertad" de tu modelo. En actuaria, esto significa cuantas variables independientes necesitas para predecir una prima.</p>
+  </div>
+
+  <div class="content-block">
+    <h3><span class="icon"><i class="fas fa-layer-group"></i></span>Ejemplos Progresivos</h3>
+
+    <div class="example-level level-basic">
+      <div class="example-level-header" onclick="toggleExample(this)">
+        <i class="fas fa-seedling"></i> Nivel 1: Verificar si es Espacio Vectorial (Facil)
+        <i class="fas fa-chevron-down"></i>
+      </div>
+      <div class="example-level-content">
+        <p><strong>Pregunta:</strong> El conjunto de todos los vectores (x, y) donde x = y, es un subespacio de R2?</p>
+        <p><strong>Solucion del tutor:</strong> Verificamos las 3 condiciones:</p>
+        <p><strong>1. Contiene al vector cero:</strong> (0, 0) cumple 0 = 0. ✓</p>
+        <p><strong>2. Cerrado bajo suma:</strong> Si (a, a) y (b, b) estan en el conjunto, su suma es (a+b, a+b), que tambien cumple x = y. ✓</p>
+        <p><strong>3. Cerrado bajo multiplicacion escalar:</strong> Si (a, a) esta en el conjunto, k*(a, a) = (ka, ka), que tambien cumple x = y. ✓</p>
+        <p><strong>Conclusion:</strong> Si es un subespacio.</p>
+        <p><strong>Tip del tutor:</strong> En el examen, siempre verifica las 3 condiciones. Muchos estudiantes olvidan verificar el vector cero.</p>
+      </div>
+    </div>
+
+    <div class="example-level level-medium">
+      <div class="example-level-header" onclick="toggleExample(this)">
+        <i class="fas fa-tree"></i> Nivel 2: Encontrar una Base (Medio)
+        <i class="fas fa-chevron-down"></i>
+      </div>
+      <div class="example-level-content">
+        <p><strong>Pregunta:</strong> Encuentra una base para el subespacio de R3 definido por x + y + z = 0.</p>
+        <p><strong>Solucion del tutor:</strong></p>
+        <p>Despejamos una variable: z = -x - y</p>
+        <p>Cualquier vector del subespacio se puede escribir como:</p>
+        <div class="math-display">
+          (x, y, z) = (x, y, -x-y)<br>
+          = x*(1, 0, -1) + y*(0, 1, -1)
+        </div>
+        <p><strong>Base:</strong> {(1, 0, -1), (0, 1, -1)}</p>
+        <p><strong>Dimension:</strong> 2 (el subespacio es un plano en R3)</p>
+        <p><strong>Tip del tutor:</strong> La dimension es siempre "n - numero de ecuaciones independientes". Aqui tenemos 1 ecuacion en R3, asi que la dimension es 3 - 1 = 2.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="recommendation-box">
+    <h4>Tu Plan de Practica</h4>
+    <div class="practice-grid">
+      <div class="practice-card">
+        <span class="practice-level beginner">Principiante</span>
+        <h4>Verificar subespacios</h4>
+        <p>10 ejercicios verificando las 3 condiciones. Enfocate en no olvidar el vector cero.</p>
+        <a href="https://www.khanacademy.org/math/linear-algebra/vectors-and-spaces/subspace-basis/v/introduction-to-linear-subspaces" target="_blank" class="practice-link">
+          <i class="fas fa-external-link-alt"></i> Khan Academy — Subespacios
+        </a>
+      </div>
+      <div class="practice-card">
+        <span class="practice-level intermediate">Intermedio</span>
+        <h4>Encontrar bases y dimensiones</h4>
+        <p>15 ejercicios de bases para subespacios definidos por ecuaciones.</p>
+        <a href="https://ocw.mit.edu/courses/mathematics/18-06-linear-algebra-spring-2010/" target="_blank" class="practice-link">
+          <i class="fas fa-university"></i> MIT OCW — Leccion 9-10
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SEMANA 5: VECTORES EN R2 Y R3 -->
+<section class="section" id="semana5">
+  <div class="section-header">
+    <span class="week-tag"><i class="fas fa-calendar-week"></i> Semana 5</span>
+    <h2><i class="fas fa-arrows-alt"></i> Vectores en R2 y R3: Operaciones y Dependencia</h2>
+    <p>8 horas · Geometria y algebra juntas · Correlacion entre variables de riesgo</p>
+  </div>
+
+  <div class="tutorial-box">
+    <h4>Vectores como Flechas de Informacion</h4>
+    <p>Esta semana conectamos la geometria con el algebra. En actuaria, los vectores representan combinaciones de variables de riesgo. El producto punto mide correlacion. La dependencia lineal detecta redundancia.</p>
+  </div>
+
+  <div class="content-block">
+    <h3><span class="icon"><i class="fas fa-layer-group"></i></span>Ejemplos Progresivos</h3>
+
+    <div class="example-level level-basic">
+      <div class="example-level-header" onclick="toggleExample(this)">
+        <i class="fas fa-seedling"></i> Nivel 1: Producto Punto (Facil)
+        <i class="fas fa-chevron-down"></i>
+      </div>
+      <div class="example-level-content">
+        <p><strong>Ejemplo:</strong> Dos factores de riesgo representados como vectores:</p>
+        <div class="math-display">
+          v_edad = (3, 4)    v_historial = (6, 8)
+        </div>
+        <p><strong>Pregunta:</strong> Calcula el producto punto y determina si son dependientes.</p>
+        <p><strong>Solucion:</strong></p>
+        <div class="math-display">
+          v_edad · v_historial = 3*6 + 4*8 = 18 + 32 = 50
+        </div>
+        <p><strong>Dependencia:</strong> v_historial = 2 * v_edad. Son linealmente dependientes.</p>
+        <p><strong>Interpretacion actuarial:</strong> El historial medico es completamente predecible a partir de la edad (en este modelo simplificado). No necesitas ambas variables; una es redundante.</p>
+        <p><strong>Tip del tutor:</strong> Si un vector es multiplo de otro, siempre son dependientes. Esto es lo primero que debes verificar.</p>
+      </div>
+    </div>
+
+    <div class="example-level level-medium">
+      <div class="example-level-header" onclick="toggleExample(this)">
+        <i class="fas fa-tree"></i> Nivel 2: Dependencia Lineal en R3 (Medio)
+        <i class="fas fa-chevron-down"></i>
+      </div>
+      <div class="example-level-content">
+        <p><strong>Pregunta:</strong> Los vectores (1, 2, 3), (4, 5, 6), (7, 8, 9) son linealmente independientes?</p>
+        <p><strong>Solucion del tutor:</strong> Formamos una matriz y calculamos el determinante:</p>
+        <div class="math-display">
+          | 1&nbsp;&nbsp;2&nbsp;&nbsp;3 |<br>
+          | 4&nbsp;&nbsp;5&nbsp;&nbsp;6 |<br>
+          | 7&nbsp;&nbsp;8&nbsp;&nbsp;9 |
+        </div>
+        <p>Usando Sarrus:</p>
+        <div class="math-display">
+          = 1*5*9 + 2*6*7 + 3*4*8 - 3*5*7 - 1*6*8 - 2*4*9<br>
+          = 45 + 84 + 96 - 105 - 48 - 72<br>
+          = 225 - 225 = 0
+        </div>
+        <p><strong>Conclusion:</strong> El determinante es 0, asi que los vectores son <strong>linealmente dependientes</strong>.</p>
+        <p><strong>Verificacion:</strong> Encontremos la combinacion: (7, 8, 9) = 2*(4, 5, 6) - (1, 2, 3)</p>
+        <div class="math-display">
+          2*(4,5,6) - (1,2,3) = (8-1, 10-2, 12-3) = (7, 8, 9) ✓
+        </div>
+        <p><strong>Tip del tutor:</strong> Si los vectores son dependientes, uno de ellos es "basura" para tu modelo. En actuaria, esto significa que una variable no aporta informacion nueva.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="recommendation-box">
+    <h4>Tu Plan de Practica</h4>
+    <div class="practice-grid">
+      <div class="practice-card">
+        <span class="practice-level beginner">Principiante</span>
+        <h4>Producto punto y norma</h4>
+        <p>10 ejercicios calculando productos punto y determinando angulos entre vectores.</p>
+        <a href="https://www.khanacademy.org/math/linear-algebra/vectors-and-spaces/dot-cross-products/v/vector-dot-product-and-vector-length" target="_blank" class="practice-link">
+          <i class="fas fa-external-link-alt"></i> Khan Academy — Producto Punto
+        </a>
+      </div>
+      <div class="practice-card">
+        <span class="practice-level intermediate">Intermedio</span>
+        <h4>Dependencia lineal</h4>
+        <p>15 ejercicios determinando si conjuntos de vectores son dependientes o independientes.</p>
+        <a href="https://www.utadeo.edu.co/sites/tadeo/files/node/publication/field_attached_file/pdf-_algebra_lineal_-digital-_completo-_11-21.pdf" target="_blank" class="practice-link">
+          <i class="fas fa-file-pdf"></i> UTadeo — Vectores
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SEMANA 6: TRANSFORMACIONES LINEALES -->
+<section class="section" id="semana6">
+  <div class="section-header">
+    <span class="week-tag"><i class="fas fa-calendar-week"></i> Semana 6</span>
+    <h2><i class="fas fa-random"></i> Transformaciones Lineales: Escenarios de Riesgo</h2>
+    <p>8 horas · Nucleo e imagen · Como cambian las variables bajo inflacion o recesion</p>
+  </div>
+
+  <div class="tutorial-box">
+    <h4>Transformaciones: El Efecto de los Escenarios</h4>
+    <p>Una transformacion lineal modela como cambian las variables de riesgo cuando ocurre un evento: inflacion del 10%, recesion, pandemia, etc. Es una funcion que "respeta" la estructura lineal.</p>
+  </div>
+
+  <div class="content-block">
+    <h3><span class="icon"><i class="fas fa-lightbulb"></i></span>Explicacion del Tutor</h3>
+    <p>Una <strong>transformacion lineal</strong> T es una funcion donde:</p>
+    <div class="math-display">
+      T(u + v) = T(u) + T(v)  (respeta sumas)<br>
+      T(c*v) = c*T(v)         (respeta escalares)
+    </div>
+    <p><strong>Ejemplo actuarial:</strong> Si T representa el efecto de una inflacion del 10% sobre primas (vida, auto, hogar):</p>
+    <div class="math-display">
+      T(p_v, p_a, p_h) = (1.10*p_v, 1.10*p_a, 1.10*p_h)<br>
+      = 1.10 * (p_v, p_a, p_h)
+    </div>
+    <p><strong>Nucleo (Ker T):</strong> Vectores que se anulan. En actuaria: "Que combinaciones de polizas no generan ganancia ni perdida despues de la transformacion?"</p>
+    <p><strong>Imagen (Im T):</strong> Todos los resultados posibles. "Que escenarios de primas son alcanzables despues de la inflacion?"</p>
+  </div>
+
+  <div class="content-block">
+    <h3><span class="icon"><i class="fas fa-layer-group"></i></span>Ejemplo Progresivo</h3>
+
+    <div class="example-level level-medium">
+      <div class="example-level-header" onclick="toggleExample(this)">
+        <i class="fas fa-tree"></i> Nivel: Encontrar Nucleo e Imagen (Medio-Avanzado)
+        <i class="fas fa-chevron-down"></i>
+      </div>
+      <div class="example-level-content">
+        <p><strong>Ejemplo:</strong> Sea T: R3 → R2 definida por T(x, y, z) = (x + y, y + z)</p>
+        <p><strong>Pregunta 1:</strong> Encuentra el nucleo (Ker T).</p>
+        <p><strong>Solucion:</strong> T(v) = 0 significa:</p>
+        <div class="math-display">
+          x + y = 0<br>
+          y + z = 0<br><br>
+          De la primera: x = -y<br>
+          De la segunda: z = -y<br><br>
+          v = (-y, y, -y) = y*(-1, 1, -1)
+        </div>
+        <p><strong>Ker T = span{(-1, 1, -1)}</strong> — Es una linea en R3.</p>
+        <p><strong>Pregunta 2:</strong> Encuentra la imagen (Im T).</p>
+        <p><strong>Solucion:</strong> La matriz asociada a T es:</p>
+        <div class="math-display">
+          A = [ 1&nbsp;&nbsp;1&nbsp;&nbsp;0 ]<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[ 0&nbsp;&nbsp;1&nbsp;&nbsp;1 ]
+        </div>
+        <p>Las columnas son (1, 0), (1, 1), (0, 1). Como (1, 0) y (0, 1) son la base canonica de R2:</p>
+        <p><strong>Im T = R2</strong> (toda la imagen es R2, dimension 2)</p>
+        <p><strong>Tip del tutor:</strong> El teorema de la dimension dice: dim(Ker T) + dim(Im T) = dim(dominio). Aqui: 1 + 2 = 3. Verifica siempre esto como comprobacion.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="recommendation-box">
+    <h4>Tu Plan de Practica</h4>
+    <div class="practice-grid">
+      <div class="practice-card">
+        <span class="practice-level intermediate">Intermedio</span>
+        <h4>Nucleo e imagen de transformaciones</h4>
+        <p>10 ejercicios encontrando Ker T e Im T. Verifica con el teorema de dimension.</p>
+        <a href="https://www.khanacademy.org/math/linear-algebra/matrix_transformations/linear-transformations/v/matrix-vector-products" target="_blank" class="practice-link">
+          <i class="fas fa-external-link-alt"></i> Khan Academy — Transformaciones
+        </a>
+      </div>
+      <div class="practice-card">
+        <span class="practice-level advanced">Avanzado</span>
+        <h4>Matriz asociada a una transformacion</h4>
+        <p>Encuentra la matriz que representa cada transformacion y usa el teorema de dimension.</p>
+        <a href="https://ocw.mit.edu/courses/mathematics/18-06-linear-algebra-spring-2010/" target="_blank" class="practice-link">
+          <i class="fas fa-university"></i> MIT OCW — Leccion 30-32
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SEMANA 7: EIGENVALORES -->
+<section class="section" id="semana7">
+  <div class="section-header">
+    <span class="week-tag"><i class="fas fa-calendar-week"></i> Semana 7</span>
+    <h2><i class="fas fa-atom"></i> Eigenvalores: Los Modos Naturales del Sistema</h2>
+    <p>10 horas · El tema mas elegante · Cadenas de Markov y series de tiempo</p>
+  </div>
+
+  <div class="tutorial-box">
+    <h4>La Semana mas Elegante de Algebra Lineal</h4>
+    <p>Los eigenvalores (valores propios) revelan los "modos naturales" de un sistema. En actuaria, aparecen en cadenas de Markov (probabilidades de transicion), analisis de componentes principales y modelos de mortalidad dinamica.</p>
+  </div>
+
+  <div class="content-block">
+    <h3><span class="icon"><i class="fas fa-lightbulb"></i></span>Explicacion Intuitiva del Tutor</h3>
+    <p>Un <strong>valor propio lambda</strong> y su <strong>vector propio v</strong> son una pareja especial donde:</p>
+    <div class="math-display">
+      A * v = lambda * v
+    </div>
+    <p>Esto significa: cuando la matriz A actua sobre v, solo <strong>estira</strong> v por un factor lambda. No cambia su direccion.</p>
+    <p><strong>Analogia del tutor:</strong> Imagina que A es una maquina que deforma objetos. La mayoria de los objetos salen deformados (rotados, estirados, comprimidos). Pero los vectores propios son objetos especiales que solo salen estirados o comprimidos, sin rotacion.</p>
+    <p><strong>En actuaria:</strong> Si A es una matriz de transicion de estados (activo, retirado, fallecido), el eigenvalor lambda = 1 con su vector propio representa el <strong>estado estacionario</strong>: la distribucion final de la poblacion que no cambia con el tiempo.</p>
+  </div>
+
+  <div class="content-block">
+    <h3><span class="icon"><i class="fas fa-layer-group"></i></span>Ejemplos Progresivos</h3>
+
+    <div class="example-level level-basic">
+      <div class="example-level-header" onclick="toggleExample(this)">
+        <i class="fas fa-seedling"></i> Nivel 1: Calcular Eigenvalores 2x2 (Facil)
+        <i class="fas fa-chevron-down"></i>
+      </div>
+      <div class="example-level-content">
+        <p><strong>Ejemplo:</strong> Encuentra los eigenvalores de A = [[3, 1], [1, 3]]</p>
+        <p><strong>Paso 1:</strong> Ecuacion caracteristica det(A - lambda*I) = 0:</p>
+        <div class="math-display">
+          |3-lambda&nbsp;&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;&nbsp;|<br>
+          |&nbsp;&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;&nbsp;3-lambda| = 0
+        </div>
+        <p><strong>Paso 2:</strong> Calcular el determinante:</p>
+        <div class="math-display">
+          (3-lambda)^2 - 1 = 0<br>
+          (3-lambda)^2 = 1<br>
+          3-lambda = +/- 1
+        </div>
+        <p><strong>Paso 3:</strong> Resolver:</p>
+        <div class="math-display">
+          lambda1 = 3 - 1 = 2<br>
+          lambda2 = 3 + 1 = 4
+        </div>
+        <p><strong>Tip del tutor:</strong> Para matrices 2x2, la ecuacion caracteristica siempre es lambda^2 - traza(A)*lambda + det(A) = 0. La traza es la suma de la diagonal (3+3=6) y el determinante es 3*3-1*1=8. Verifica: lambda^2 - 6*lambda + 8 = 0 → (lambda-2)(lambda-4)=0. ✓</p>
+      </div>
+    </div>
+
+    <div class="example-level level-medium">
+      <div class="example-level-header" onclick="toggleExample(this)">
+        <i class="fas fa-tree"></i> Nivel 2: Eigenvalores y Vectores Propios (Medio)
+        <i class="fas fa-chevron-down"></i>
+      </div>
+      <div class="example-level-content">
+        <p><strong>Continuacion del ejemplo:</strong> A = [[3, 1], [1, 3]] con eigenvalores 2 y 4.</p>
+        <p><strong>Pregunta:</strong> Encuentra los vectores propios.</p>
+        <p><strong>Para lambda = 2:</strong></p>
+        <div class="math-display">
+          (A - 2I)v = 0<br>
+          [1&nbsp;&nbsp;1][v1] = [0]<br>
+          [1&nbsp;&nbsp;1][v2]   [0]<br><br>
+          v1 + v2 = 0 → v2 = -v1<br>
+          v1 = (1, -1) (o cualquier multiplo)
+        </div>
+        <p><strong>Para lambda = 4:</strong></p>
+        <div class="math-display">
+          (A - 4I)v = 0<br>
+          [-1&nbsp;&nbsp;1][v1] = [0]<br>
+          [ 1 -1][v2]   [0]<br><br>
+          -v1 + v2 = 0 → v2 = v1<br>
+          v2 = (1, 1) (o cualquier multiplo)
+        </div>
+        <p><strong>Verificacion:</strong></p>
+        <div class="math-display">
+          A*(1,-1) = [3*1+1*(-1), 1*1+3*(-1)] = [2, -2] = 2*(1, -1) ✓<br>
+          A*(1, 1) = [3*1+1*1, 1*1+3*1] = [4, 4] = 4*(1, 1) ✓
+        </div>
+        <p><strong>Tip del tutor:</strong> Siempre verifica multiplicando A por el vector propio. Si no obtienes lambda*v, revisa tu algebra.</p>
+      </div>
+    </div>
+
+    <div class="example-level level-advanced">
+      <div class="example-level-header" onclick="toggleExample(this)">
+        <i class="fas fa-mountain"></i> Nivel 3: Aplicacion a Cadenas de Markov (Avanzado)
+        <i class="fas fa-chevron-down"></i>
+      </div>
+      <div class="example-level-content">
+        <p><strong>Ejemplo actuarial:</strong> Matriz de transicion de estados de una poblacion asegurada:</p>
+        <div class="math-display">
+          P = [0.95&nbsp;&nbsp;0.03&nbsp;&nbsp;0.00]<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[0.04&nbsp;&nbsp;0.92&nbsp;&nbsp;0.00]<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[0.01&nbsp;&nbsp;0.05&nbsp;&nbsp;1.00]<br><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Activo&nbsp;&nbsp;Retirado&nbsp;&nbsp;Fallecido
+        </div>
+        <p><strong>Pregunta:</strong> Cual es el estado estacionario?</p>
+        <p><strong>Solucion:</strong> Buscamos el eigenvalor lambda = 1 (siempre existe en matrices de transicion).</p>
+        <p>Resolvemos (P - I)v = 0:</p>
+        <div class="math-display">
+          [-0.05&nbsp;&nbsp;0.03&nbsp;&nbsp;0.00][v1] = [0]<br>
+          [ 0.04 -0.08&nbsp;&nbsp;0.00][v2]   [0]<br>
+          [ 0.01&nbsp;&nbsp;0.05&nbsp;&nbsp;0.00][v3]   [0]
+        </div>
+        <p>De las ecuaciones: v3 es libre (fila 3 es combinacion de las otras). De las filas 1 y 2:</p>
+        <div class="math-display">
+          -0.05*v1 + 0.03*v2 = 0 → v2 = (5/3)*v1<br>
+          0.04*v1 - 0.08*v2 = 0 → v2 = 0.5*v1<br><br>
+          Esto parece inconsistente...<br><br>
+          Pero nota: la fila 3 implica que una vez fallecido,<br>
+          siempre se permanece fallecido (absorbente).<br><br>
+          El estado estacionario es: todos eventualmente fallecen.<br>
+          v = (0, 0, 1) — Toda la poblacion termina en el estado fallecido.
+        </div>
+        <p><strong>Tip del tutor:</strong> En cadenas de Markov con estados absorbentes (fallecido), el estado estacionario siempre tiene toda la probabilidad en el estado absorbente. Es una propiedad fundamental de la mortalidad.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="recommendation-box">
+    <h4>Tu Plan de Practica para esta Semana</h4>
+    <div class="practice-grid">
+      <div class="practice-card">
+        <span class="practice-level beginner">Principiante</span>
+        <h4>Eigenvalores 2x2 (20 ejercicios)</h4>
+        <p>Practica la ecuacion caracteristica hasta que sea automatica.</p>
+        <a href="https://www.khanacademy.org/math/linear-algebra/alternate_bases/eigen_everything/v/linear-algebra-introduction-to-eigenvalues-and-eigenvectors" target="_blank" class="practice-link">
+          <i class="fas fa-external-link-alt"></i> Khan Academy — Eigenvalores
+        </a>
+      </div>
+      <div class="practice-card">
+        <span class="practice-level intermediate">Intermedio</span>
+        <h4>Vectores propios 2x2 y 3x3 (15 ejercicios)</h4>
+        <p>Resuelve sistemas homogeneos para encontrar vectores propios.</p>
+        <a href="https://www.khanacademy.org/math/linear-algebra/alternate_bases/eigen_everything/e/linear-algebra-eigenvalues" target="_blank" class="practice-link">
+          <i class="fas fa-external-link-alt"></i> Khan Academy — Practica
+        </a>
+      </div>
+      <div class="practice-card">
+        <span class="practice-level advanced">Avanzado</span>
+        <h4>Aplicaciones a Markov (5 ejercicios)</h4>
+        <p>Encuentra estados estacionarios en matrices de transicion.</p>
+        <a href="https://ocw.mit.edu/courses/mathematics/18-06-linear-algebra-spring-2010/" target="_blank" class="practice-link">
+          <i class="fas fa-university"></i> MIT OCW — Leccion 24-25
+        </a>
+      </div>
+    </div>
+    <p style="margin-top:1rem;"><strong>Consejo del tutor:</strong> Los eigenvalores son el tema mas elegante de Algebra Lineal. Si lo entiendes bien, impresionaras al examinador. Dedica tiempo extra a entender la intuicion geometrica, no solo la mecanica algebraica.</p>
+  </div>
+</section>
+
+<!-- SEMANA 8: REPASO Y SIMULACRO -->
+<section class="section" id="semana8">
+  <div class="section-header">
+    <span class="week-tag"><i class="fas fa-calendar-week"></i> Semana 8</span>
+    <h2><i class="fas fa-flag-checkered"></i> Repaso Integral y Simulacro de Examen</h2>
+    <p>6 horas · Consolidacion · Examen tipo UAEMex · Consejos finales del tutor</p>
+  </div>
+
+  <div class="tutorial-box">
+    <h4>Has llegado a la recta final!</h4>
+    <p>Esta semana no hay contenido nuevo. Es momento de consolidar todo lo aprendido y simular las condiciones del examen. El tutor te acompana con un repaso estructurado y un examen de practica.</p>
+  </div>
+
+  <div class="content-block">
+    <h3><span class="icon"><i class="fas fa-clipboard-list"></i></span>Simulacro de Examen Interno UAEMex</h3>
+    <p><strong>Duracion:</strong> 90 minutos (tiempo real del examen)<br>
+    <strong>Instrucciones:</strong> Resuelve estos problemas sin consultar apuntes. Usa solo calculadora basica.</p>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <div class="exercise-number">1</div>
+        <div class="exercise-title">Matrices y Operaciones (15 pts)</div>
+        <span class="exercise-level-tag level-basic">BASICO</span>
+      </div>
+      <div class="exercise-statement">
+        Dadas A = [[2,1],[3,4]] y B = [[1,0],[-1,2]], calcula: A+B, 3A-2B, AB, y la traspuesta de A.
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <div class="exercise-number">2</div>
+        <div class="exercise-title">Determinantes (15 pts)</div>
+        <span class="exercise-level-tag level-medium">MEDIO</span>
+      </div>
+      <div class="exercise-statement">
+        Calcula el determinante de C = [[1,2,3],[4,5,6],[7,8,10]] usando Laplace por la fila con mas ceros (si la hay) o Sarrus. Verifica tu resultado.
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <div class="exercise-number">3</div>
+        <div class="exercise-title">Sistema por Gauss (20 pts)</div>
+        <span class="exercise-level-tag level-medium">MEDIO</span>
+      </div>
+      <div class="exercise-statement">
+        Resuelve por Gauss: x+2y-z=3, 2x-y+z=1, x+y+z=6. Discute si es compatible determinado, indeterminado o incompatible.
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <div class="exercise-number">4</div>
+        <div class="exercise-title">Sistema con Parametro (25 pts)</div>
+        <span class="exercise-level-tag level-advanced">AVANZADO</span>
+      </div>
+      <div class="exercise-statement">
+        Discute segun a en R: ax+y+z=1, x+ay+z=1, x+y+az=1. Determina para que valores tiene solucion unica, infinitas soluciones, o ninguna solucion.
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <div class="exercise-number">5</div>
+        <div class="exercise-title">Eigenvalores (25 pts)</div>
+        <span class="exercise-level-tag level-advanced">AVANZADO</span>
+      </div>
+      <div class="exercise-statement">
+        Encuentra los valores y vectores propios de A = [[4,2],[1,3]]. Verifica que A*v = lambda*v para cada par.
+      </div>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <h3><span class="icon"><i class="fas fa-star"></i></span>Consejos Finales del Tutor para el Examen</h3>
+    <div class="tips-grid">
+      <div class="tip-card">
+        <div class="tip-num">1</div>
+        <h4>Gestion del tiempo</h4>
+        <p>90 minutos / 5 problemas = 18 min por problema. Si te atoras, marca y continua. Vuelve al final.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-num">2</div>
+        <h4>Verifica siempre</h4>
+        <p>Sustituye tus soluciones en las ecuaciones originales. Un error de signo te puede costar 10 puntos.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-num">3</div>
+        <h4>El parametro es tu amigo</h4>
+        <p>En sistemas con parametro, calcula el determinante, factorizalo, y analiza los casos. Es el patron del examen.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-num">4</div>
+        <h4>Escribe ordenado</h4>
+        <p>El examinador valora la claridad. Usa flechas para indicar operaciones entre filas. Justifica cada paso.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-num">5</div>
+        <h4>No te rindas</h4>
+        <p>Si no sabes por donde empezar, escribe lo que si sabes: la matriz ampliada, el determinante, algo. Gana puntos parciales.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-num">6</div>
+        <h4>Descansa antes</h4>
+        <p>Duerme bien la noche anterior. Un cerebro descansado razona mejor que uno con 3 horas de sueno.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="tutorial-box">
+    <h4>Mensaje Final de tu Tutor</h4>
+    <p>"Has recorrido 8 semanas de estudio intenso. Desde no saber que era una matriz, hasta calcular eigenvalores y discutir sistemas con parametros. Eso es un logro enorme.</p>
+    <p>Recuerda: el examen no es un enemigo, es una oportunidad para demostrar todo lo que has aprendido. Confia en tu preparacion. Los ejercicios que resolviste, los tutoriales que estudiaste, y las horas de practica te han preparado para esto.</p>
+    <p>Entra al examen con calma, respira profundo, y resuelve un problema a la vez. Tu futuro como actuario empieza aqui."</p>
+    <p style="margin-top:1rem;font-weight:600;color:var(--accent-hover);">— Tu Tutor Virtual, siempre aqui para ti</p>
+  </div>
+</section>
+
+<!-- RECURSOS -->
+<section class="section" id="recursos">
+  <div class="section-header">
+    <h2><i class="fas fa-book-open"></i> Biblioteca Completa de Recursos</h2>
+    <p>Todos los recursos organizados por tipo para tu consulta permanente</p>
+  </div>
+
+  <div class="content-block">
+    <h3><span class="icon"><i class="fas fa-video"></i></span>Videos y Cursos (Khan Academy + MIT)</h3>
+    <div class="resource-list">
+      <a href="https://www.khanacademy.org/math/linear-algebra" target="_blank" class="resource-item">
+        <div class="res-icon" style="background:rgba(245,158,11,0.15);color:var(--accent);"><i class="fab fa-youtube"></i></div>
+        <div class="res-info"><span class="res-title">Khan Academy — Algebra Lineal Completa</span><span class="res-desc">Espanol · Videos + Ejercicios interactivos · Gratuito · Ideal para empezar</span></div>
+        <span class="res-type video">Video</span>
+      </a>
+      <a href="https://ocw.mit.edu/courses/mathematics/18-06-linear-algebra-spring-2010/" target="_blank" class="resource-item">
+        <div class="res-icon" style="background:rgba(30,58,95,0.1);color:var(--primary);"><i class="fas fa-university"></i></div>
+        <div class="res-info"><span class="res-title">MIT OpenCourseWare — Gilbert Strang</span><span class="res-desc">Ingles · 34 videos · Curso universitario completo · Gratuito · Nivel avanzado</span></div>
+        <span class="res-type course">Curso</span>
+      </a>
+      <a href="https://www.youtube.com/c/3blue1brown" target="_blank" class="resource-item">
+        <div class="res-icon" style="background:rgba(245,158,11,0.15);color:var(--accent);"><i class="fab fa-youtube"></i></div>
+        <div class="res-info"><span class="res-title">3Blue1Brown — Essence of Linear Algebra</span><span class="res-desc">Ingles · Visualizaciones animadas · Conceptual · Gratuito · Para entender la intuicion</span></div>
+        <span class="res-type video">Video</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <h3><span class="icon"><i class="fas fa-file-pdf"></i></span>Libros y PDFs Gratuitos</h3>
+    <div class="resource-list">
+      <a href="https://www.ugr.es/~jagalvez/pdfs/M1_T5.pdf" target="_blank" class="resource-item">
+        <div class="res-icon" style="background:rgba(220,38,38,0.1);color:var(--danger);"><i class="fas fa-file-pdf"></i></div>
+        <div class="res-info"><span class="res-title">Universidad de Granada — Matrices, Determinantes y Sistemas</span><span class="res-desc">Espanol · PDF completo · Ejercicios resueltos paso a paso · Recomendado por el tutor</span></div>
+        <span class="res-type pdf">PDF</span>
+      </a>
+      <a href="https://www.utadeo.edu.co/sites/tadeo/files/node/publication/field_attached_file/pdf-_algebra_lineal_-digital-_completo-_11-21.pdf" target="_blank" class="resource-item">
+        <div class="res-icon" style="background:rgba(220,38,38,0.1);color:var(--danger);"><i class="fas fa-file-pdf"></i></div>
+        <div class="res-info"><span class="res-title">Universidad Jorge Tadeo Lozano — Algebra Lineal Digital</span><span class="res-desc">Espanol · Libro completo · Ejercicios guiados · Excelente para practicar</span></div>
+        <span class="res-type pdf">PDF</span>
+      </a>
+      <a href="https://ocw.uc3m.es/pluginfile.php/7428/mod_page/content/22/tema1_matricesdeterminantessistemas.pdf" target="_blank" class="resource-item">
+        <div class="res-icon" style="background:rgba(220,38,38,0.1);color:var(--danger);"><i class="fas fa-file-pdf"></i></div>
+        <div class="res-info"><span class="res-title">Universidad Carlos III — Matrices, Determinantes y Sistemas</span><span class="res-desc">Espanol · Material OCW · Academico · Sistemas con parametro</span></div>
+        <span class="res-type pdf">PDF</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <h3><span class="icon"><i class="fas fa-dumbbell"></i></span>Ejercicios y Practica</h3>
+    <div class="resource-list">
+      <a href="https://www.khanacademy.org/math/linear-algebra/vectors-and-spaces/matrices-intro/e/matrix_dimensions" target="_blank" class="resource-item">
+        <div class="res-icon" style="background:rgba(139,92,246,0.1);color:#8b5cf6;"><i class="fas fa-laptop-code"></i></div>
+        <div class="res-info"><span class="res-title">Khan Academy — Ejercicios Interactivos: Matrices</span><span class="res-desc">Practica con retroalimentacion inmediata · Gratuito</span></div>
+        <span class="res-type practice">Practica</span>
+      </a>
+      <a href="https://www.khanacademy.org/math/linear-algebra/matrix-transformations/determinant-depth/e/determinant_of_a_2x2" target="_blank" class="resource-item">
+        <div class="res-icon" style="background:rgba(139,92,246,0.1);color:#8b5cf6;"><i class="fas fa-laptop-code"></i></div>
+        <div class="res-info"><span class="res-title">Khan Academy — Ejercicios: Determinantes</span><span class="res-desc">2x2, 3x3, y propiedades · Retroalimentacion inmediata</span></div>
+        <span class="res-type practice">Practica</span>
+      </a>
+      <a href="https://www.khanacademy.org/math/algebra/systems-of-linear-equations/introduction-to-systems-of-linear-equations/e/systems_of_equations" target="_blank" class="resource-item">
+        <div class="res-icon" style="background:rgba(139,92,246,0.1);color:#8b5cf6;"><i class="fas fa-laptop-code"></i></div>
+        <div class="res-info"><span class="res-title">Khan Academy — Ejercicios: Sistemas de Ecuaciones</span><span class="res-desc">Gauss, sustitucion, y graficos · Gratuito</span></div>
+        <span class="res-type practice">Practica</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <h3><span class="icon"><i class="fas fa-university"></i></span>Recursos UAEMex</h3>
+    <div class="resource-list">
+      <a href="http://denms.uaemex.mx/exporientavirtual/" target="_blank" class="resource-item">
+        <div class="res-icon" style="background:rgba(5,150,105,0.1);color:var(--success);"><i class="fas fa-university"></i></div>
+        <div class="res-info"><span class="res-title">Expo Orienta Virtual UAEMex</span><span class="res-desc">Mapa curricular oficial, plan de estudios, guias de admision</span></div>
+        <span class="res-type web">Web</span>
+      </a>
+      <a href="https://es.scribd.com/document/899858379/ACT-Gui-a-Examen-Interno" target="_blank" class="resource-item">
+        <div class="res-icon" style="background:rgba(5,150,105,0.1);color:var(--success);"><i class="fas fa-file-alt"></i></div>
+        <div class="res-info"><span class="res-title">Guia Examen Interno Actuaria UAEMex</span><span class="res-desc">Estructura del examen, temarios, recomendaciones oficiales</span></div>
+        <span class="res-type pdf">PDF</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- EJERCICIOS -->
+<section class="section" id="ejercicios">
+  <div class="section-header">
+    <h2><i class="fas fa-dumbbell"></i> Gimnasio de Ejercicios</h2>
+    <p>5 ejercicios resueltos paso a paso + recomendaciones de practica adicional</p>
+  </div>
+
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="exercise-number">1</div>
+      <div class="exercise-title">Matrices — Operaciones Basicas</div>
+      <span class="exercise-level-tag level-basic">BASICO</span>
+    </div>
+    <div class="exercise-statement">
+      Dadas A = [[1,2],[3,4]] y B = [[0,1],[-1,2]], calcular: A+B, 2A-3B, AB, BA
+    </div>
+    <button class="solution-toggle" onclick="toggleSolution('sol1')">
+      <i class="fas fa-eye"></i> Ver Solucion del Tutor
+    </button>
+    <div class="solution" id="sol1">
+      <div class="solution-step">
+        <div class="step-num">Paso 1: Suma A + B</div>
+        <div class="math-display">A + B = [1+0, 2+1; 3-1, 4+2] = [1, 3; 2, 6]</div>
+      </div>
+      <div class="solution-step">
+        <div class="step-num">Paso 2: Resta con escalares</div>
+        <div class="math-display">2A = [2,4; 6,8], 3B = [0,3; -3,6]<br>2A-3B = [2,1; 9,2]</div>
+      </div>
+      <div class="solution-step">
+        <div class="step-num">Paso 3: Multiplicacion AB</div>
+        <div class="math-display">AB = [1*0+2*(-1), 1*1+2*2; 3*0+4*(-1), 3*1+4*2] = [-2, 5; -4, 11]</div>
+      </div>
+      <div class="solution-step">
+        <div class="step-num">Paso 4: Multiplicacion BA</div>
+        <div class="math-display">BA = [0*1+1*3, 0*2+1*4; -1*1+2*3, -1*2+2*4] = [3, 4; 5, 6]</div>
+      </div>
+      <div class="verification"><i class="fas fa-check-circle"></i> Verificacion: AB != BA (no conmutativa) ✓</div>
+    </div>
+  </div>
+
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="exercise-number">2</div>
+      <div class="exercise-title">Determinantes — Laplace</div>
+      <span class="exercise-level-tag level-medium">MEDIO</span>
+    </div>
+    <div class="exercise-statement">
+      Calcular det(C) para C = [[2,-1,3],[1,0,2],[3,1,-1]] usando Laplace por fila 2.
+    </div>
+    <button class="solution-toggle" onclick="toggleSolution('sol2')">
+      <i class="fas fa-eye"></i> Ver Solucion del Tutor
+    </button>
+    <div class="solution" id="sol2">
+      <div class="solution-step">
+        <div class="step-num">Paso 1: Desarrollo por fila 2 (tiene un cero)</div>
+        <div class="math-display">det = (-1)^3*1*|[-1,3],[1,-1]| + (-1)^4*0*|...| + (-1)^5*2*|[2,-1],[3,1]|</div>
+      </div>
+      <div class="solution-step">
+        <div class="step-num">Paso 2: Calcular menores</div>
+        <div class="math-display">Menor 1: (-1)*(-1) - 3*1 = -2<br>Menor 3: 2*1 - (-1)*3 = 5</div>
+      </div>
+      <div class="solution-step">
+        <div class="step-num">Paso 3: Combinar</div>
+        <div class="math-display">det = (-1)*(-2) + 0 + (-1)*2*5 = 2 - 10 = -8</div>
+      </div>
+      <div class="verification"><i class="fas fa-check-circle"></i> Verificacion con Sarrus: tambien -8 ✓</div>
+    </div>
+  </div>
+
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="exercise-number">3</div>
+      <div class="exercise-title">Sistema 3x3 — Gauss y Discusion</div>
+      <span class="exercise-level-tag level-medium">MEDIO</span>
+    </div>
+    <div class="exercise-statement">
+      Resolver: x+y+z=6, 2x-y+z=3, x+2y-z=2. Discutir el tipo de sistema.
+    </div>
+    <button class="solution-toggle" onclick="toggleSolution('sol3')">
+      <i class="fas fa-eye"></i> Ver Solucion del Tutor
+    </button>
+    <div class="solution" id="sol3">
+      <div class="solution-step">
+        <div class="step-num">Paso 1: Matriz ampliada y Gauss</div>
+        <div class="math-display">[1,1,1|6; 2,-1,1|3; 1,2,-1|2] → [1,1,1|6; 0,1,-2|-4; 0,0,-7|-21]</div>
+      </div>
+      <div class="solution-step">
+        <div class="step-num">Paso 2: Discusion</div>
+        <p>Rango(A)=3, Rango(A|b)=3, n=3 → <strong>Compatible determinado</strong></p>
+      </div>
+      <div class="solution-step">
+        <div class="step-num">Paso 3: Sustitucion hacia atras</div>
+        <div class="math-display">z=3, y=2, x=1 → Solucion: (1, 2, 3)</div>
+      </div>
+      <div class="verification"><i class="fas fa-check-circle"></i> Verificacion: Cramer da x=7/7=1 ✓</div>
+    </div>
+  </div>
+
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="exercise-number">4</div>
+      <div class="exercise-title">Sistema con Parametro</div>
+      <span class="exercise-level-tag level-advanced">AVANZADO</span>
+    </div>
+    <div class="exercise-statement">
+      Discutir segun a: ax+y+z=1, x+ay+z=1, x+y+az=1
+    </div>
+    <button class="solution-toggle" onclick="toggleSolution('sol4')">
+      <i class="fas fa-eye"></i> Ver Solucion del Tutor
+    </button>
+    <div class="solution" id="sol4">
+      <div class="solution-step">
+        <div class="step-num">Paso 1: Determinante</div>
+        <div class="math-display">det(A) = a^3 - 3a + 2 = (a-1)^2(a+2)</div>
+      </div>
+      <div class="solution-step">
+        <div class="step-num">Paso 2: Caso a != 1, a != -2</div>
+        <p>det != 0 → <strong>Compatible determinado</strong></p>
+      </div>
+      <div class="solution-step">
+        <div class="step-num">Paso 3: Caso a = 1</div>
+        <p>Rango(A)=1, Rango(A|b)=1, n=3 → <strong>Compatible indeterminado</strong> (2 parametros)</p>
+      </div>
+      <div class="solution-step">
+        <div class="step-num">Paso 4: Caso a = -2</div>
+        <p>Rango(A)=2, Rango(A|b)=3 → <strong>Incompatible</strong></p>
+      </div>
+      <div class="verification"><i class="fas fa-check-circle"></i> Los 3 casos cubren todos los valores de a ✓</div>
+    </div>
+  </div>
+
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="exercise-number">5</div>
+      <div class="exercise-title">Eigenvalores y Vectores Propios</div>
+      <span class="exercise-level-tag level-advanced">AVANZADO</span>
+    </div>
+    <div class="exercise-statement">
+      Encontrar eigenvalores y vectores propios de A = [[3,1],[1,3]]
+    </div>
+    <button class="solution-toggle" onclick="toggleSolution('sol5')">
+      <i class="fas fa-eye"></i> Ver Solucion del Tutor
+    </button>
+    <div class="solution" id="sol5">
+      <div class="solution-step">
+        <div class="step-num">Paso 1: Ecuacion caracteristica</div>
+        <div class="math-display">(3-lambda)^2 - 1 = 0 → lambda1=2, lambda2=4</div>
+      </div>
+      <div class="solution-step">
+        <div class="step-num">Paso 2: Vector para lambda=2</div>
+        <div class="math-display">(A-2I)v=0 → [1,1;1,1][v1;v2]=[0;0] → v1=(1,-1)</div>
+      </div>
+      <div class="solution-step">
+        <div class="step-num">Paso 3: Vector para lambda=4</div>
+        <div class="math-display">(A-4I)v=0 → [-1,1;1,-1][v1;v2]=[0;0] → v2=(1,1)</div>
+      </div>
+      <div class="verification"><i class="fas fa-check-circle"></i> A*(1,-1)=(2,-2)=2*(1,-1) ✓ A*(1,1)=(4,4)=4*(1,1) ✓</div>
+    </div>
+  </div>
+
+  <div class="recommendation-box">
+    <h4>Donde practicar mas?</h4>
+    <div class="practice-grid">
+      <div class="practice-card">
+        <span class="practice-level beginner">Principiante</span>
+        <h4>Khan Academy — Ejercicios interactivos</h4>
+        <p>Retroalimentacion inmediata, explicaciones visuales, progreso guardado.</p>
+        <a href="https://www.khanacademy.org/math/linear-algebra" target="_blank" class="practice-link"><i class="fas fa-external-link-alt"></i> Ir a Khan Academy</a>
+      </div>
+      <div class="practice-card">
+        <span class="practice-level intermediate">Intermedio</span>
+        <h4>PDF UGR — Ejercicios resueltos</h4>
+        <p>50+ ejercicios con soluciones detalladas. Ideal para practicar sin internet.</p>
+        <a href="https://www.ugr.es/~jagalvez/pdfs/M1_T5.pdf" target="_blank" class="practice-link"><i class="fas fa-file-pdf"></i> Descargar PDF</a>
+      </div>
+      <div class="practice-card">
+        <span class="practice-level advanced">Avanzado</span>
+        <h4>MIT OCW — Examenes pasados</h4>
+        <p>Examenes reales del MIT con soluciones. Nivel universitario top.</p>
+        <a href="https://ocw.mit.edu/courses/mathematics/18-06-linear-algebra-spring-2010/" target="_blank" class="practice-link"><i class="fas fa-university"></i> Ir a MIT OCW</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CHECKLIST -->
+<section class="section" id="checklist">
+  <div class="section-header">
+    <h2><i class="fas fa-tasks"></i> Checklist de Dominio</h2>
+    <p>Marca cada tema que domines. El tutor te acompanara en tu progreso.</p>
+  </div>
+
+  <div class="content-block">
+    <h3><span class="icon"><i class="fas fa-table"></i></span>Semana 1: Matrices</h3>
+    <ul class="checklist">
+      <li><div class="check-box" onclick="toggleCheck(this)"></div> Identificar dimensiones de una matriz (filas x columnas)</li>
+      <li><div class="check-box" onclick="toggleCheck(this)"></div> Sumar y restar matrices del mismo tamano</li>
+      <li><div class="check-box" onclick="toggleCheck(this)"></div> Multiplicar una matriz por un escalar</li>
+      <li><div class="check-box" onclick="toggleCheck(this)"></div> Multiplicar dos matrices: fila por columna</li>
+      <li><div class="check-box" onclick="toggleCheck(this)"></div> Calcular la traspuesta de una matriz</li>
+      <li><div class="check-box" onclick="toggleCheck(this)"></div> Identificar tipos: cuadrada, diagonal, identidad, triangular, simetrica</li>
+    </ul>
+  </div>
+
+  <div class="content-block">
+    <h3><span class="icon"><i class="fas fa-calculator"></i></span>Semana 2: Determinantes</h3>
+    <ul class="checklist">
+      <li><div class="check-box" onclick="toggleCheck(this)"></div> Calcular determinante 2x2 (ad - bc)</li>
+      <li><div class="check-box" onclick="toggleCheck(this)"></div> Calcular determinante 3x3 con Sarrus</li>
+      <li><div class="check-box" onclick="toggleCheck(this)"></div> Usar Laplace para matrices 4x4 o mayores</li>
+      <li><div class="check-box" onclick="toggleCheck(this)"></div> Aplicar las 6 propiedades de determinantes</li>
+      <li><div class="check-box" onclick="toggleCheck(this)"></div> Interpretar: det=0 significa matriz no invertible</li>
+    </ul>
+  </div>
+
+  <div class="content-block">
+    <h3><span class="icon"><i class="fas fa-project-diagram"></i></span>Semana 3: Sistemas de Ecuaciones</h3>
+    <ul class="checklist">
+      <li><div class="check-box" onclick="toggleCheck(this)"></div> Resolver sistema 3x3 por Gauss</li>
+      <li><div class="check-box" onclick="toggleCheck(this)"></div> Resolver sistema 3x3 por Cramer</li>
+      <li><div class="check-box" onclick="toggleCheck(this)"></div> Discutir sistema: determinado/indeterminado/incompatible</li>
+      <li><div class="check-box" onclick="toggleCheck(this)"></div> Discutir sistema con parametro (completo)</li>
+      <li><div class="check-box" onclick="toggleCheck(this)"></div> Usar rango para clasificar sistemas</li>
+    </ul>
+  </div>
+
+  <div class="content-block">
+    <h3><span class="icon"><i class="fas fa-cube"></i></span>Semana 4: Espacios Vectoriales</h3>
+    <ul class="checklist">
+      <li><div class="check-box" onclick="toggleCheck(this)"></div> Verificar si un conjunto es subespacio</li>
+      <li><div class="check-box" onclick="toggleCheck(this)"></div> Encontrar una base de un subespacio</li>
+      <li><div class="check-box" onclick="toggleCheck(this)"></div> Calcular la dimension de un espacio</li>
+    </ul>
+  </div>
+
+  <div class="content-block">
+    <h3><span class="icon"><i class="fas fa-arrows-alt"></i></span>Semana 5: Vectores</h3>
+    <ul class="checklist">
+      <li><div class="check-box" onclick="toggleCheck(this)"></div> Calcular producto punto y norma</li>
+      <li><div class="check-box" onclick="toggleCheck(this)"></div> Calcular producto cruz en R3</li>
+      <li><div class="check-box" onclick="toggleCheck(this)"></div> Determinar dependencia lineal</li>
+    </ul>
+  </div>
+
+  <div class="content-block">
+    <h3><span class="icon"><i class="fas fa-random"></i></span>Semana 6: Transformaciones</h3>
+    <ul class="checklist">
+      <li><div class="check-box" onclick="toggleCheck(this)"></div> Verificar si una transformacion es lineal</li>
+      <li><div class="check-box" onclick="toggleCheck(this)"></div> Encontrar nucleo (Ker T)</li>
+      <li><div class="check-box" onclick="toggleCheck(this)"></div> Encontrar imagen (Im T)</li>
+      <li><div class="check-box" onclick="toggleCheck(this)"></div> Aplicar teorema de dimension</li>
+    </ul>
+  </div>
+
+  <div class="content-block">
+    <h3><span class="icon"><i class="fas fa-atom"></i></span>Semana 7: Eigenvalores</h3>
+    <ul class="checklist">
+      <li><div class="check-box" onclick="toggleCheck(this)"></div> Plantear ecuacion caracteristica</li>
+      <li><div class="check-box" onclick="toggleCheck(this)"></div> Calcular eigenvalores 2x2 y 3x3</li>
+      <li><div class="check-box" onclick="toggleCheck(this)"></div> Calcular vectores propios</li>
+      <li><div class="check-box" onclick="toggleCheck(this)"></div> Verificar A*v = lambda*v</li>
+    </ul>
+  </div>
+
+  <div class="progress-section" style="margin-top:2rem;">
+    <div class="progress-header">
+      <h3><i class="fas fa-chart-line" style="margin-right:8px;color:var(--accent);"></i>Tu Progreso General</h3>
+      <span class="progress-pct" id="checklistPct">0%</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="checklistFill" style="width:0%"></div>
+    </div>
+    <div class="progress-stats">
+      <span><i class="fas fa-check-circle" style="margin-right:4px;color:var(--success);"></i><span id="checklistCount">0</span> de 28 temas dominados</span>
+      <span><i class="fas fa-trophy" style="margin-right:4px;color:var(--accent);"></i>Meta: 100% antes del examen</span>
+    </div>
+  </div>
+
+  <div class="tutorial-box" style="margin-top:2rem;">
+    <h4>Mensaje del Tutor sobre tu Progreso</h4>
+    <p>"Cada casilla que marques representa un paso concreto hacia tu aprobacion. No importa si vas lento; lo importante es que vayas seguro. Yo estare aqui, semana tras semana, celebrando cada avance contigo."</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div class="footer-col">
+      <h4>Tu Curso</h4>
+      <a href="#" onclick="showSection('inicio')">Inicio</a>
+      <a href="#" onclick="showSection('semana1')">Semana 1: Matrices</a>
+      <a href="#" onclick="showSection('semana2')">Semana 2: Determinantes</a>
+      <a href="#" onclick="showSection('semana3')">Semana 3: Sistemas</a>
+      <a href="#" onclick="showSection('semana4')">Semana 4: Espacios</a>
+      <a href="#" onclick="showSection('semana5')">Semana 5: Vectores</a>
+      <a href="#" onclick="showSection('semana6')">Semana 6: Transformaciones</a>
+      <a href="#" onclick="showSection('semana7')">Semana 7: Eigenvalores</a>
+      <a href="#" onclick="showSection('semana8')">Semana 8: Repaso</a>
+    </div>
+    <div class="footer-col">
+      <h4>Herramientas</h4>
+      <a href="#" onclick="showSection('recursos')">Biblioteca de Recursos</a>
+      <a href="#" onclick="showSection('ejercicios')">Gimnasio de Ejercicios</a>
+      <a href="#" onclick="showSection('checklist')">Checklist de Dominio</a>
+    </div>
+    <div class="footer-col">
+      <h4>Recursos Externos</h4>
+      <a href="https://www.khanacademy.org/math/linear-algebra" target="_blank">Khan Academy</a>
+      <a href="https://ocw.mit.edu/courses/mathematics/18-06-linear-algebra-spring-2010/" target="_blank">MIT OCW</a>
+      <a href="http://denms.uaemex.mx/exporientavirtual/" target="_blank">Expo Orienta UAEMex</a>
+    </div>
+    <div class="footer-col">
+      <h4>Tutor Virtual</h4>
+      <a>Curso autodidacta gratuito</a>
+      <a>Disenado para Actuaria UAEMex</a>
+      <a>8 semanas de aprendizaje guiado</a>
+      <a>Ejemplos progresivos con contexto</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>Tutor de Algebra Lineal para Actuaria UAEMex — Curso Autodidacta Gratuito — 2026</p>
+    <p style="margin-top:0.5rem;opacity:0.6;">Recurso educativo independiente sin afiliacion oficial con la UAEMex.</p>
+  </div>
+</footer>
+
+</main>
+
+<script>
+// Navigation
+function showSection(sectionId) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(sectionId).classList.add('active');
+  document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+  const sidebarLink = document.querySelector('.sidebar-link[data-section="' + sectionId + '"]');
+  if (sidebarLink) sidebarLink.classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  const navId = 'nav-' + sectionId;
+  const navLink = document.getElementById(navId);
+  if (navLink) navLink.classList.add('active');
+  document.getElementById('sidebar').classList.remove('open');
+  window.scrollTo(0, 0);
+  updateTutorMessage(sectionId);
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// Example toggles
+function toggleExample(header) {
+  const content = header.nextElementSibling;
+  content.classList.toggle('show');
+  header.classList.toggle('open');
+}
+
+// Solution toggles
+function toggleSolution(id) {
+  const sol = document.getElementById(id);
+  sol.classList.toggle('show');
+  const btn = sol.previousElementSibling;
+  if (sol.classList.contains('show')) {
+    btn.innerHTML = '<i class="fas fa-eye-slash"></i> Ocultar Solucion';
+  } else {
+    btn.innerHTML = '<i class="fas fa-eye"></i> Ver Solucion del Tutor';
+  }
+}
+
+// Checklist
+function toggleCheck(box) {
+  box.classList.toggle('checked');
+  if (box.classList.contains('checked')) {
+    box.innerHTML = '<i class="fas fa-check"></i>';
+  } else {
+    box.innerHTML = '';
+  }
+  updateChecklistProgress();
+}
+
+function updateChecklistProgress() {
+  const total = document.querySelectorAll('.check-box').length;
+  const checked = document.querySelectorAll('.check-box.checked').length;
+  const pct = Math.round((checked / total) * 100);
+  document.getElementById('checklistPct').textContent = pct + '%';
+  document.getElementById('checklistFill').style.width = pct + '%';
+  document.getElementById('checklistCount').textContent = checked;
+}
+
+// Tutor widget
+function toggleTutor() {
+  document.getElementById('tutorMsg').classList.toggle('show');
+}
+
+function updateTutorMessage(sectionId) {
+  const messages = {
+    'inicio': 'Hola! Estoy aqui para guiarte. Elige una semana y empezamos.',
+    'semana1': 'Semana 1: Matrices. Empezamos desde cero. No necesitas saber nada previo.',
+    'semana2': 'Semana 2: Determinantes. Recuerda: AD menos BC para 2x2.',
+    'semana3': 'Semana 3: Sistemas. Esta es la semana MAS IMPORTANTE del examen.',
+    'semana4': 'Semana 4: Espacios Vectoriales. Conectamos todo con la regresion multiple.',
+    'semana5': 'Semana 5: Vectores. Producto punto = correlacion entre variables.',
+    'semana6': 'Semana 6: Transformaciones. Escenarios de inflacion y recesion.',
+    'semana7': 'Semana 7: Eigenvalores. El tema mas elegante. Cadenas de Markov.',
+    'semana8': 'Semana 8: Simulacro. Has llegado lejos! Demuestra todo lo aprendido.',
+    'recursos': 'Biblioteca completa. Todos los recursos en un solo lugar.',
+    'ejercicios': 'Gimnasio de ejercicios. Practica hasta que sea automatico.',
+    'checklist': 'Checklist de dominio. Marca tu progreso y celebra cada avance.'
+  };
+  const msg = messages[sectionId] || 'Estoy aqui para ayudarte!';
+  document.getElementById('tutorText').textContent = msg;
+}
+
+// Close sidebar on mobile click outside
+document.addEventListener('click', function(e) {
+  const sidebar = document.getElementById('sidebar');
+  const menuBtn = document.querySelector('.mobile-menu-btn');
+  if (window.innerWidth <= 768 && sidebar.classList.contains('open')) {
+    if (!sidebar.contains(e.target) && !menuBtn.contains(e.target)) {
+      sidebar.classList.remove('open');
+    }
+  }
+});
+
+// Keyboard shortcuts
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('tutorMsg').classList.remove('show');
+  }
+});
+
+// Show tutor message on load
+setTimeout(() => {
+  document.getElementById('tutorMsg').classList.add('show');
+  setTimeout(() => {
+    document.getElementById('tutorMsg').classList.remove('show');
+  }, 5000);
+}, 1000);
+</script>
+
+</body>
+</html>
